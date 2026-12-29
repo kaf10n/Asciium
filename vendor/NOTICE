@@ -16,3 +16,5 @@ use them to build a competing photo service.
   Starry Ridge: photo by Vincentiu Solomon (unsplash.com/photos/ln5drpv_ImI)
 
 Asciium 0.8 changes the grid, shading or animation sampling in moonlit-sea, train-at-dusk, meteor-shower, black-hole and spiral-galaxy. The original upstream license is included.
+
+Asciium 0.9 packages 708 additional pieces from ascii-magic-art 1.1.0 into modules in vendor/magic. The thumbnails are previews of the corresponding pieces. The photo exceptions above still apply.
