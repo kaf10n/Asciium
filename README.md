@@ -100,7 +100,7 @@ node tests/security.mjs
 
 ## Credits
 
-Built by [kaf10n](https://github.com/kaf10n) with AI assistance. The search design takes inspiration from [ASCII Animals](https://github.com/Pawan-webdeveloper/Ascii-Animals-extension).
+Built by [kaf10n](https://github.com/kaf10n). The search design takes inspiration from [ASCII Animals](https://github.com/Pawan-webdeveloper/Ascii-Animals-extension).
 
 [ASCII Magic](https://github.com/kailashsr38/ascii-magic-art) supplies the renderer, toolkit and 716 pieces, including eight adapted for the starter Library. See the [upstream license](vendor/LICENSE) and [attribution notes](vendor/NOTICE).
 
