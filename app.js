@@ -1,3 +1,4 @@
+import {validateSettings,readBackup,limits} from './settings.js';
 import {originals,starter,categories,recommended,styleFor,styleName,ranked} from './selection.js';
 import {cover,clearCovers} from './covers.js';
 import {groups,catalogue,records} from './catalog.js';
@@ -11,36 +12,14 @@ const defaults={scene:starter,pins:[],added:[],framing:'auto',look:'auto',styles
   appearance:'dark',palette:'native',ink:'#ffa06b',showClock:true,showSearch:true,
   seconds:false,twelve:false,greeting:'',engine:'Google',rotation:'off',favs:[],
   paused:matchMedia('(prefers-reduced-motion: reduce)').matches};
-const limits={speed:[25,200],brightness:[25,125],contrast:[50,150],density:[50,150]};
 for(const [id,[min,max]] of Object.entries(limits)){
-  $('#sliders').insertAdjacentHTML('beforeend','<label for="'+id+'">'+id.toUpperCase()+'<output id="'+id+'Val"></output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="5">');
+  const label=document.createElement('label'),out=document.createElement('output');
+  label.htmlFor=id;label.textContent=id.toUpperCase();out.id=id+'Val';label.append(out);
+  const input=document.createElement('input');
+  Object.assign(input,{type:'range',id,min,max,step:5});
+  $('#sliders').append(label,input);
 }
-function validate(data){
-  const out=structuredClone(defaults);
-  for(const [id,v] of Object.entries(data)){
-    if(!Object.hasOwn(defaults,id)||typeof v!==typeof defaults[id])continue;
-    const el=$('#'+id);
-    if(el?.options&&![...el.options].some(o=>o.value===v))continue;
-    if(limits[id]&&(v<limits[id][0]||v>limits[id][1]))continue;
-    if(id==='styles'){
-      for(const [index,style] of Object.entries(v||{})){
-        if(Number.isInteger(+index)&&String(+index)===index&&names[+index]&&(index>=11&&index<18&&style==='classic'||['auto','original','ascii','dense','binary','dots'].includes(style)))out.styles[index]=style;
-      }
-      continue;
-    }
-    if(id==='scene'&&(!Number.isInteger(v)||!names[v]))continue;
-    if(id==='ink'&&!/^#[\da-f]{6}$/i.test(v))continue;
-    if(id==='greeting'&&v.length>32)continue;
-    if(id==='added'){if(Array.isArray(v))out.added=[...new Set(v.filter(n=>n>=18&&records.has(n)))];continue}
-    if(id==='pins'){if(Array.isArray(v))out.pins=[...new Set(v.filter(n=>Number.isInteger(n)&&names[n]&&n!==9))];continue}
-    if(id==='favs'){if(Array.isArray(v))out.favs=[...new Set(v.filter(i=>Number.isInteger(i)&&names[i]))];continue}
-    out[id]=v;
-  }
-  if(out.scene>=18&&!out.added.includes(out.scene))out.scene=starter;
-  out.favs=out.favs.filter(i=>i<18||out.added.includes(i));
-  if(!data.styles && out.look==='original')out.look='auto';
-  return out;
-}
+const validate=data=>validateSettings(data,defaults,names);
 function load(){try{return validate(JSON.parse(localStorage.getItem(key)||'{}'))}catch{return structuredClone(defaults)}}
 let s=load(),onlyFav=false,category='All',preview=-1;
 function display(id=s.scene){return styleFor(s,id)}
@@ -264,6 +243,7 @@ $('#reset').onclick=()=>{
 };
 const query = $('#query');
 function refreshQuery() {
+  query.setCustomValidity('');
   $('#clear').hidden = !query.value;
   $('#send').disabled = !query.value.trim();
   $('#keyHint').hidden = !!query.value;
@@ -282,7 +262,11 @@ query.onkeydown = e => {
 $('form').onsubmit = event => {
   event.preventDefault();
   const target = destination(query.value, s.engine);
-  if (target) location.assign(target);
+  if (target) return location.assign(target);
+  if (query.value.trim()) {
+    query.setCustomValidity('Nothing was sent. Use a web address without login details, or enter a search.');
+    query.reportValidity();
+  }
 };
 addEventListener('pageshow',refreshQuery);
 $('#full').onclick=async()=>{
@@ -303,13 +287,10 @@ $('#export').onclick=()=>{
 };
 $('#import').onchange=async e=>{
   try{
-    const f=e.target.files[0];if(f.size>65536)throw Error();
-    const data=JSON.parse(await f.text());
-    if(data.asciium!==2||!data.settings||typeof data.settings!=='object')throw Error();
-    const next=validate(data.settings);
+    const next=await readBackup(e.target.files[0],defaults,names);
     if(!confirm('Replace settings, pins, added scenes and favourites with this file?'))return;
     s=next;if(s.scene===9&&!personal.ready)s.scene=starter;save();notice('Settings restored.');
-  }catch{notice('Choose an Asciium settings JSON file.')}
+  }catch{notice('Invalid or unsupported backup. Choose an Asciium JSON export up to 64 KB.')}
   finally{e.target.value=''}
 };
 $('#media').onchange=async e=>{

@@ -22,7 +22,7 @@
 
 ## Install
 
-**v0.9.2 preview** runs locally on desktop. No account or build step required.
+**v0.9.3 preview** runs locally on desktop. No account or build step required.
 
 1. [Download the ZIP](https://github.com/kaf10n/Asciium/archive/refs/heads/main.zip) and extract it somewhere you’ll keep it.
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
@@ -68,7 +68,9 @@ Click the page first if your browser’s address bar has focus.
 | <kbd>S</kbd> | Open Studio |
 | <kbd>F</kbd> | Toggle fullscreen |
 
-## Privacy
+## Privacy and security
+
+Asciium requests no extension or host permissions. It blocks web addresses with embedded login details instead of submitting them as searches. Keep passwords, tokens and private links out of the search box. See [SECURITY.md](SECURITY.md) for reporting and limits.
 
 Search terms go to the selected provider when you submit. Asciium has no analytics and loads its artwork locally. Dashboards and charts show sample data.
 
@@ -91,6 +93,7 @@ Run these checks from the repository root with Node.js 24. The rest of the [test
 node tests/catalog.mjs
 node tests/discover.mjs
 node tests/search.mjs
+node tests/security.mjs
 ```
 
 </details>

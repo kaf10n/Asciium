@@ -770,5 +770,10 @@ const loaders={
 };
 export function loadArt(id){
   const e=records.get(id);
-  return loaders[e.group]().then(m=>m.factories[e.slug]());
+  // Only IDs in the packaged catalogue can select a bundled factory.
+  if(!e||!Object.hasOwn(loaders,e.group))return Promise.reject(Error('Unknown theme'));
+  return loaders[e.group]().then(m=>{
+    if(!Object.hasOwn(m.factories,e.slug))throw Error('Missing bundled theme');
+    return m.factories[e.slug]();
+  });
 }

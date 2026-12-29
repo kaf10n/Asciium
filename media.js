@@ -1,3 +1,4 @@
+import {checkFile,checkDimensions} from './media-checks.js';
 // Store one media file locally. Nothing is sent to a server.
 const sample=document.createElement('canvas');
 const pixels=sample.getContext('2d',{willReadFrequently:true});
@@ -22,18 +23,29 @@ export const personal={
   get video(){return source instanceof HTMLVideoElement},
   clear(){source?.pause?.();if(url)URL.revokeObjectURL(url);source=url=null},
   async load(file){
-    if(!file||file.size>20*1024*1024||!/^(image\/(png|jpeg|webp)|video\/(mp4|webm))$/.test(file.type))
-      throw Error('Use PNG, JPEG, WebP, MP4 or WebM up to 20 MB.');
+    await checkFile(file);
     const video=file.type.startsWith('video');
     const el=document.createElement(video?'video':'img'),u=URL.createObjectURL(file);
     el.muted=true;el.loop=true;el.playsInline=true;
     try{
       await new Promise((resolve,reject)=>{
-        el[video?'onloadeddata':'onload']=resolve;
-        el.onerror=()=>reject(Error('This browser could not decode that file.'));
+        const timer=setTimeout(()=>finish(Error('Media took too long to load.')),15000);
+        function finish(err){
+          clearTimeout(timer);el.onloadedmetadata=el.onloadeddata=el.onload=el.onerror=null;
+          if(err)reject(err);else resolve();
+        }
+        function check(ready){
+          try{
+            checkDimensions(video?el.videoWidth:el.naturalWidth,video?el.videoHeight:el.naturalHeight);
+            if(ready)finish();
+          }catch(err){finish(err)}
+        }
+        if(video)el.onloadedmetadata=()=>check(false);
+        el[video?'onloadeddata':'onload']=()=>check(true);
+        el.onerror=()=>finish(Error('This browser could not decode that file.'));
         el.src=u;
       });
-    }catch(e){URL.revokeObjectURL(u);throw e}
+    }catch(e){el.removeAttribute('src');if(video)el.load();URL.revokeObjectURL(u);throw e}
     this.clear();url=u;source=el;
   },
   play(on,speed){

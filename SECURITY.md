@@ -1,0 +1,23 @@
+# Security policy
+
+## Report a problem privately
+
+Use [GitHub private vulnerability reporting](https://github.com/kaf10n/Asciium/security/advisories/new) for this repository. If that option is unavailable, open a public issue asking the maintainer to enable private reporting. Leave the details out of the issue.
+
+Include the extension version, browser version, the feature involved, the expected behaviour and what happened. Use made-up values in examples. Never include real cookies, passwords, session links, private files or personal settings exports.
+
+The current preview on main receives fixes. Unpacked copies need to be updated manually.
+
+## Security boundaries
+
+- Asciium replaces the new tab page. Its manifest requests no extension permissions, host permissions, site scripts or background worker.
+- Scripts and styles come from the installed package. The extension page blocks network connections through the Fetch API and similar interfaces. User-initiated search and web navigation still leave the page.
+- Submitting an HTTP or HTTPS URL containing a username or password is blocked. Ordinary search text goes to your chosen provider. Asciium cannot recognise every secret in free text or in a URL.
+- Settings backups are limited to 64 KB. Only known fields, options and theme IDs are accepted. Backups can include your greeting and preferences. Share them carefully.
+- A personal scene is stored locally in the browser, including any original audio. The 20 MB upload limit, header checks and decoded dimension checks reduce resource use. They do not replace browser decoder security updates. Use trusted media.
+- Bundled themes contain executable JavaScript. They share the page's access to searches and local settings. Review changes to vendor code as carefully as application changes. The current app has no remote theme loader. Any future downloadable theme format should contain only validated data and media.
+- Keep your browser up to date and install from the [official repository](https://github.com/kaf10n/Asciium). A modified package can change both the code and these protections.
+
+## Maintainers
+
+Run the tests in [tests](tests) before publication. Review changes to the manifest, search handling, import validation, workflows and bundled third-party files. Keep upstream notices with their sources. Use two-factor authentication for GitHub and any extension store account.
