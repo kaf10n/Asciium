@@ -42,7 +42,7 @@ export function letters(ctx,frame,meta,s,ink){
  const rows=frame.color.split('\n'),text=frame.text.split('\n');
  const cols=meta.cols,n=meta.rows,square=meta.cell==='square';
  const count=square?Math.round(cols*s.density/100*(s.look==='dense'?1.32:1)):cols;
- const lines=square?Math.round(count*9/16/1.64):n;
+ const lines=square?Math.max(1,Math.round(count*h/w/1.64)):n;
  const dx=w/count,dy=h/lines,source=sheet(ctx,meta.palette,dx,dy,s.palette==='native'?null:ink);
  const {tile,colors,canvas,width,height}=source;
  const level=(x,y)=>colors[rows[y]?.[x]]?.l||0;

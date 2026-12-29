@@ -295,14 +295,14 @@ export function drawPlate(ctx,id,t,s,ink,focus){
   ctx.drawImage(canvas,ox,oy,W*scale,H*scale);ctx.restore();return;
  }
  const cols=round(min(320,max(100,(s.look==='dense'?280:212)*s.density/100)));
- const dx=W/cols,dy=dx*1.77;
+ const dx=W/cols,lines=round(H/(dx*1.77)),dy=H/lines;
  const ramp=ramps[s.look]||ramps.ascii;
  const bright=pal.map(c=>'rgb('+c.slice(1).match(/../g).map(k=>min(255,round(parseInt(k,16)*1.44+21))).join(',')+')');
  ctx.fillStyle=pal[0];ctx.fillRect(0,0,w,h);
  ctx.textBaseline='middle';ctx.textAlign='center';ctx.font='bold '+(dx*scale*1.65)+'px Consolas,monospace';
  // Preserve thin highlights and sample the direction of edges in each cell.
  const lum=(x,y)=>tones[pixels[min(H-1,max(0,y))*W+min(W-1,max(0,x))]];
- for(let j=0;j*dy<H;j++)for(let i=0;i<cols;i++){
+ for(let j=0;j<lines;j++)for(let i=0;i<cols;i++){
   const x=floor(i*dx),y=floor(j*dy),u=ox+(i+.5)*dx*scale,v=oy+(j+.5)*dy*scale;
   if(u<-20||u>w+20||v<-20||v>h+20)continue;
   let sum=0,n=0,best=0;

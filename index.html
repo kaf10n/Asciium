@@ -33,10 +33,19 @@
 <footer><button id="name"></button><button id="pause">Pause</button></footer>
 <dialog id="studio" aria-label="Asciium Studio">
 <div class="row"><strong class="brand"><img width="30" height="30" src="icons/48.png" alt="">Asciium</strong><button id="close" aria-label="Close Studio">&#10005;</button></div>
-<nav><button data-tab="gallery">Index</button><button data-tab="edit">Studio</button><button data-tab="prefs">Settings</button></nav>
+<nav><button data-tab="gallery">Library</button><button data-tab="discover">Discover</button><button data-tab="edit">Studio</button><button data-tab="prefs">Settings</button></nav>
+<div id="discover" hidden>
+<div class="row magicTitle"><strong id="shelf">Featured</strong><small id="count" aria-live="polite"></small></div>
+<div class="findArt"><input type="search" id="artSearch" aria-label="Search all themes" placeholder="Search scenes or tags" autocomplete="off"><select id="group" aria-label="Collection"><option value="">All themes</option><option value="originals">Asciium Originals</option><option value="magic">ASCII Magic</option><option value="pinned">Pinned</option><option value="added">In library</option></select></div>
+<div class="row pager"><button id="prevArt" aria-label="Previous page">←</button><small id="pageNo"></small><button id="nextArt" aria-label="Next page">→</button></div>
+<div id="picked" hidden><div><strong id="pieceTitle"></strong><small id="pieceSource"></small></div><button id="pinArt" title="Pin to the front of Discover on this device">Pin</button><button id="dropArt" aria-label="Remove from library" title="Remove from library">−</button><button id="applyArt">Add &amp; apply</button></div>
+<div id="matches"></div>
+<p id="nothing" hidden>No results. Try another category or a shorter search.</p>
+<p>Choose a theme to preview it. Pin puts it first in Discover on this device.</p>
+</div>
 <div id="gallery">
 <div class="row"><small>COLLECTION</small><button id="filter">☆ Favourites</button></div>
-<div id="categories" role="group" aria-label="Recommended style"></div><div id="list"></div>
+<div id="categories" role="group" aria-label="Filter by style or topic"></div><div id="list"></div>
 <label>On new tab<select id="rotation"><option value="off">Last scene</option><option value="all">Rotate all</option><option value="fav">Rotate favourites</option></select></label>
 <p id="tip"></p>
 </div>
@@ -62,13 +71,13 @@
 <label>Show search<input type="checkbox" id="showSearch"></label>
 <label>Engine<select id="engine"><option>Google</option><option>DuckDuckGo</option><option>Bing</option></select></label>
 <div class="row"><button id="export">Export settings</button><label class="file">Import settings<input id="import" type="file" accept=".json"></label></div>
-<p>Settings include favourites. Local media stays on this device.</p>
+<p>Settings include favourites and added scenes. Local media stays on this device.</p>
 <button id="full">Toggle fullscreen</button>
 <p>S Studio · Space pause · ← → scenes · / search · F fullscreen</p>
 </div>
 <div id="notice" role="status"></div>
 <div class="row status"><small id="saved">Saved locally</small><small id="fps"></small></div>
 <div class="row actions"><button id="reset">Reset settings</button><button id="done">Done</button></div>
-<p>01–08 by ASCII Magic · Starry Ridge photo by Vincentiu Solomon via Unsplash · 09–17 by Asciium</p>
+<p>Discover · ASCII Magic 1.1.0. Photos by Vincentiu Solomon and César Couto via Unsplash. Scenes 09–17 by Asciium.</p>
 </dialog>
 </body></html>
