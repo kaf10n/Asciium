@@ -1,74 +1,104 @@
-# Asciium 0.9.2 preview
-A world made of characters.
+<p align="center">
+  <img src="icons/128.png" width="64" height="64" alt="">
+</p>
 
-## Desktop extension
-Extract the archive into a permanent folder. In Chrome, open chrome://extensions.
-Enable Developer mode, select Load unpacked and choose the folder containing manifest.json.
-Open a new tab. If Chrome asks you to keep the change, choose Keep it.
-Disable Asciium to undo the override. The extension uses local modules and needs no build.
+<h1 align="center">Asciium</h1>
 
-## Search
-Press / while the page has focus, or click the frosted field. Enter a URL or search terms.
-Press Enter or the up arrow button to submit. Escape clears text, then releases focus.
-Settings lets you choose Google, DuckDuckGo or Bing. No browsing history permission is needed.
+<p align="center">
+  <strong>A world made of characters.</strong><br>
+  Animated ASCII and pixel art for your new tab in Chrome and Edge.
+</p>
+
+<p align="center">
+  <a href="#install">Install the preview</a> &nbsp; · &nbsp;
+  <a href="#discover">Discover</a> &nbsp; · &nbsp;
+  <a href="#studio">Studio</a> &nbsp; · &nbsp;
+  <a href="#keyboard">Keyboard</a>
+</p>
+
+![The Ashen Watch in Asciium. A knight stands across the valley from a moonlit castle as birds and embers drift past.](docs/preview/ashen-watch.gif)
+
+<p align="center"><em>The Ashen Watch</em> &nbsp; · &nbsp; Asciium Original &nbsp; · &nbsp; Pixel art</p>
+
+## Install
+
+**v0.9.2 preview** runs locally on desktop. No account or build step required.
+
+1. [Download the ZIP](https://github.com/kaf10n/Asciium/archive/refs/heads/main.zip) and extract it somewhere you’ll keep it.
+2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+3. Turn on **Developer mode**, then choose **Load unpacked**.
+4. Select the extracted folder that contains `manifest.json`. Open a new tab and keep the change if prompted.
+
+To update, replace the files in that same folder and click **Reload** on Asciium’s extension card. Disable the extension to restore your previous new tab.
 
 ## Discover
 
-The first page mixes four Asciium originals with four ASCII Magic favourites. Edit release in selection.js to set the shared order. Keep a built-in scene first for new installs. Existing users keep their active scene. Pin puts a piece first locally, most recent first. Settings backups include pins.
-Open the grid and choose Discover. Search by name or tag, select a category, then click or tap a thumbnail to preview it. Add & apply saves the selection to Library. In Discover, filter by In library, select an added piece and use the minus button to remove it. Removing the active piece switches back to the starter scene.
+Start with the **17 scenes** in Library or open the grid in the top-right corner and choose **Discover**. The full collection includes **9 Asciium originals** and **716 pieces from [ASCII Magic](https://github.com/kailashsr38/ascii-magic-art)**. All 725 work offline.
 
-The 17 existing scenes stay available. This version includes 716 ASCII Magic pieces across 23 categories. Eight reuse the Asciium adaptations already in Library. The other 708 appear in Discover and are excluded from rotation until added. Interface and chart animations use sample data. The 18-piece Arcade category is omitted.
+![Last Light, a lighthouse at sunset, beside the Discover panel with eight featured scenes.](docs/preview/discover.png)
 
-This preview ships with local assets. The extension loads category modules on demand. Saving a piece records its ID locally. There is no cloud sync, remote script loading or account requirement.
+- **Preview** a scene by hovering over its thumbnail. In Discover, select it and choose **Apply** or **Add & apply** to keep it.
+- **Pin** brings a scene to the front of Discover on this device.
+- **Star** scenes in Library and choose **On new tab → Rotate favourites** for a different favourite each time you open a tab.
 
-## Start here
-Click the scene name at bottom left for Library. The grid at top right also opens Library. Hover to preview, click or tap to save.
-Filter by subject or current style or select Studio to adjust the active scene.
-Use stars to mark favourites. Rotation advances on a fresh page load, including reloads.
-Settings control the clock, search, greeting and appearance.
-Changing appearance leaves the wallpaper colours alone.
-S opens Studio, F requests fullscreen, / focuses search, Space pauses,
-and left/right cycle scenes while the page has keyboard focus.
+## Studio
 
-Rendering is saved per scene. Other effects are shared across scenes.
-Recommended rendering uses pixel art for 01, 02, 04, 10, 11, 13, 14 and 15. Scene 03 uses halftone. Dense ASCII is recommended for 06, 07, 08, 12, 16 and 17. Starry Ridge and Signal Tide keep standard ASCII. Discover uses Dense ASCII for text-grid landscapes, cosmos, weather, solids and demoscene art. Explicit per-scene settings take priority.
-Scenes 05 to 09 have a small brightness adjustment to compensate for sparse characters. Scenes 01, 02, 04, 06 and 07 generate three levels of detail at 50%, 100% and 150% Density. The square-grid scenes 03, 05 and 08 retain their source resolution and vary the ASCII sampling grid.
-For scenes 11 to 17, Density changes the grid resolution in ASCII and glyph size in Classic ASCII. Elsewhere it adjusts halftone spacing, Signal Tide and the personal scene.
-Some character styles look similar on sparse line art. Studio offers Auto, Fit whole scene and Fill screen. Auto fills the browser for scenic wallpapers when at least 85% of the frame remains visible. It keeps text, diagrams and larger aspect mismatches fully visible. Fit whole scene always retains the full image. Extra-wide dividers always fit. Fill can crop the edges. Signal Tide and imported media use their own sizing. Landscapes render at up to 3840 × 2160, with a maximum pixel ratio of 3.
-Scene refresh is capped at 24 fps. The meter shows render calls per second.
-Reduced motion defaults to paused and hidden tabs stop drawing.
+Open **Rings of Iona** in Library, close the panel, then press **S**. Switch **Rendering** between **Pixel art** and **Dense ASCII** to see how the rings and shadows change.
 
-## Privacy and files
-The extension runs locally. Searches go to the chosen search provider on submission.
-Addresses open their destinations. No analytics or remote artwork.
-Studio can save one image or muted looping video up to 20 MB locally in IndexedDB.
-The source file is stored on the device, including any original audio. Playback is muted.
-Use media you have permission to use. Supported codecs vary by browser.
-The JSON settings export includes added pieces, favourites, custom colours and greeting,
-but excludes personal files. Only import trusted settings. Use Remove local scene to clear media.
+| Pixel art | Dense ASCII |
+| :---: | :---: |
+| ![Rings of Iona with solid violet bands and a small crescent moon](docs/preview/iona-pixel.png) | ![The same view of Iona with the rings and planet drawn in coloured characters](docs/preview/iona-dense.png) |
 
-## Source and credits
-Run node tests/catalog.mjs with Node.js 24 to check Discover. The other .mjs files in tests cover the original scenes, rendering and search.
+Asciium remembers the rendering style for each scene. **Auto** picks a starting style. Speed, brightness, contrast, density and palette are shared across scenes.
 
-The search design draws inspiration from [ASCII Animals](https://github.com/Pawan-webdeveloper/Ascii-Animals-extension).
-The code was developed with AI assistance.
+Under **Framing**, use **Fit whole scene** to keep every edge or **Fill screen** to cover the window. **Auto** fills scenic wallpapers when at least 85% of the frame stays visible.
 
-app.js handles controls, validation, settings and navigation.
-letters.js renders the first eight scenes using an ASCII glyph atlas, local edge direction and highlight sampling.
-scene.js handles timing, scene selection and the original Signal Tide renderer.
-coast.js generates Last Light, a 320 × 180 coastal sunset with a rotating beacon.
-plates.js paints the seven new pixel scenes and samples the brightness and edge direction of each character cell for ASCII. Pick a scene from 11 to 17 and open Studio → Rendering to compare Pixel art, ASCII and Classic ASCII. The older drawings are preserved in nocturnes.js.
+To try your own artwork, open **Studio → Personal scene** and choose a PNG, JPEG, WebP, MP4 or WebM file up to 20 MB. Videos loop silently.
 
-nocturnes.js draws seven animated scenes directly on a 160 × 50 ASCII grid.
-- Dark fantasy includes The Ashen Watch, Chapel of Thorns and Ember Oath.
-- Cottage includes Willowmere and First Snow.
-- Space includes Rings of Iona and The Last Relay.
+## Keyboard
 
-media.js samples local media into character cells.
-The eight bundled reference scenes are adapted from work by ASCII Magic, https://github.com/kailashsr38/ascii-magic-art
-The renderer, toolkit and Moonlit Sea came from ascii-magic-art 1.1.0.
-Other scene modules and lib/image.js came from the upstream GitHub project.
-Keep vendor/LICENSE and vendor/NOTICE. Starry Ridge includes photo data by
-Vincentiu Solomon under the Unsplash License, https://unsplash.com/photos/ln5drpv_ImI
-Discover uses ascii-magic-art 1.1.0 from the same author. catalog.js maps stable IDs to pieces. The category bundles in vendor/magic wrap each piece in its own factory and use vendor/lib/magic-scene.js and magic-image.js. The thumbnails are rendered from the corresponding artwork.
-The Ocean Sunset photograph by César Couto (https://unsplash.com/photos/ZGx6vRlEySY) and Starry Ridge remain under the Unsplash License. See vendor/NOTICE.
+Click the page first if your browser’s address bar has focus.
+
+| Key | Action |
+| --- | --- |
+| <kbd>/</kbd> | Focus search. Enter a URL or search with Google, DuckDuckGo or Bing. |
+| <kbd>Esc</kbd> | Clear the search field. Press again to leave it. |
+| <kbd>←</kbd> <kbd>→</kbd> | Move through your Library |
+| <kbd>Space</kbd> | Pause or resume animation |
+| <kbd>S</kbd> | Open Studio |
+| <kbd>F</kbd> | Toggle fullscreen |
+
+## Privacy
+
+Search terms go to the selected provider when you submit. Asciium has no analytics and loads its artwork locally. Dashboards and charts show sample data.
+
+**Settings → Export settings** saves your preferences, pins, favourites and added scenes as JSON. Personal media stays in the browser. Asciium stores one original file, including any audio track, in IndexedDB. Use **Remove local scene** to delete it.
+
+<details>
+<summary><strong>Development and testing</strong></summary>
+
+The extension uses plain JavaScript modules. After editing files, reload the unpacked extension and open a fresh tab.
+
+- [app.js](app.js) handles the controls, settings and navigation. [search.js](search.js) routes searches and URLs.
+- [selection.js](selection.js) holds the featured order and style recommendations. [catalog.js](catalog.js) maps stable IDs to local artwork. [covers.js](covers.js) renders thumbnails.
+- [scene.js](scene.js) runs the animation loop and draws Signal Tide. [framing.js](framing.js) calculates the canvas size. Hidden tabs stop drawing, and reduced motion starts playback paused.
+- [coast.js](coast.js) draws Last Light. [plates.js](plates.js) renders seven other originals in pixel art and samples them for character rendering. [nocturnes.js](nocturnes.js) preserves the Classic ASCII drawings.
+- [letters.js](letters.js) renders coloured glyphs. [media.js](media.js) samples personal images and video.
+
+Run these checks from the repository root with Node.js 24. The rest of the [test suite](tests) covers individual scenes, animation and resolution.
+
+```sh
+node tests/catalog.mjs
+node tests/discover.mjs
+node tests/search.mjs
+```
+
+</details>
+
+## Credits
+
+Built by [kaf10n](https://github.com/kaf10n) with AI assistance. The search design takes inspiration from [ASCII Animals](https://github.com/Pawan-webdeveloper/Ascii-Animals-extension).
+
+[ASCII Magic](https://github.com/kailashsr38/ascii-magic-art) supplies the renderer, toolkit and 716 pieces, including eight adapted for the starter Library. See the [upstream license](vendor/LICENSE) and [attribution notes](vendor/NOTICE).
+
+The photographs behind *Starry Ridge* by [Vincentiu Solomon](https://unsplash.com/photos/ln5drpv_ImI) and *Ocean Sunset* by [César Couto](https://unsplash.com/photos/ZGx6vRlEySY) remain under the [Unsplash License](https://unsplash.com/license).
