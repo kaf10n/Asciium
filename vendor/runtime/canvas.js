@@ -135,7 +135,7 @@ export class GlyphAtlas {
     const c = this.ctx;
     c.save(); c.beginPath(); c.rect(sx, sy, this.tw, this.th); c.clip();
     c.font = this.font; c.textBaseline = "middle"; c.fillStyle = col;
-    c.fillText(g, sx, sy + this.th / 2); c.restore();
+    c.fillText(g, sx, sy + this.th / 2, this.tw); c.restore();
     t = [sx, sy]; this.map.set(k, t);
     return t;
   }
@@ -351,7 +351,8 @@ function paintText(ctx, frame, palette, x, y, cw, ch, ink, atlas, dpr = 1) {
         const fill = (k && k !== " " && palette && palette[k]) || ink;
         if (g === "█") { let p = blocks.get(fill); if (!p) blocks.set(fill, (p = new Path2D())); p.rect(x + c * cw, y + r * ch, cw + 0.5, ch + 0.5); continue; }
         const [sx, sy] = atlas.tile(g, fill);
-        ctx.drawImage(atlas.canvas, sx, sy, atlas.tw, atlas.th, x + c * cw, y + r * ch, cw, ch);
+        const left=Math.round(x+c*cw), top=Math.round(y+r*ch);
+        ctx.drawImage(atlas.canvas, sx, sy, atlas.tw, atlas.th, left, top, Math.round(x+(c+1)*cw)-left, Math.round(y+(r+1)*ch)-top);
       }
     }
     for (const [fill, p] of blocks) { ctx.fillStyle = fill; ctx.fill(p); }
