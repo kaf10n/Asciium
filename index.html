@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icons/32.png"><title>New Tab</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<canvas id="ambient" width="48" height="27" aria-hidden="true" hidden></canvas>
+<header><div id="clock"><div id="greet"></div><time></time><div id="date"></div></div>
+<button id="open" aria-label="Open Studio" title="Studio" aria-controls="studio" aria-expanded="false"><svg viewBox="0 0 18 18" width="18" height="18" fill="currentColor"><path d="M0 0h4v4H0zM7 0h4v4H7zM14 0h4v4h-4zM0 7h4v4H0zM7 7h4v4H7zM14 7h4v4h-4zM0 14h4v4H0zM7 14h4v4H7zM14 14h4v4h-4z"/></svg></button></header>
+<div id="center">
+  <form role="search" autocomplete="off">
+    <div class="query-line">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="10" cy="10" r="7"/><path stroke-linecap="round" d="M15 15l6 6"/>
+      </svg>
+      <input id="query" type="text" placeholder="Search or type a URL" aria-label="Search or type a URL"
+        spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="search" required>
+      <button type="button" id="clear" hidden aria-label="Clear search">×</button>
+      <kbd id="keyHint">/</kbd>
+      <button id="send" type="submit" aria-label="Submit search" disabled>
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true">
+          <path d="M10 16V4M4 10l6-6 6 6"/>
+        </svg>
+      </button>
+    </div>
+  </form>
+</div>
+<footer><button id="name"></button><button id="pause">Pause</button></footer>
+<dialog id="studio" aria-label="Asciium Studio">
+<div class="row"><strong class="brand"><img width="30" height="30" src="icons/48.png" alt="">Asciium</strong><button id="close" aria-label="Close Studio">&#10005;</button></div>
+<nav><button data-tab="gallery">Index</button><button data-tab="edit">Studio</button><button data-tab="prefs">Settings</button></nav>
+<div id="gallery">
+<div class="row"><small>COLLECTION</small><button id="filter">☆ Favourites</button></div>
+<div id="categories" role="group" aria-label="Recommended style"></div><div id="list"></div>
+<label>On new tab<select id="rotation"><option value="off">Last scene</option><option value="all">Rotate all</option><option value="fav">Rotate favourites</option></select></label>
+<p id="tip"></p>
+</div>
+<div id="edit" hidden>
+<h1 id="current"></h1>
+<label>Rendering<select id="look"><option value="auto">Auto (recommended)</option><option value="original">Original</option><option value="ascii">ASCII</option><option hidden value="classic">Classic ASCII (0.6)</option><option value="dense">Dense ASCII</option><option value="binary">Binary</option><option value="dots">Halftone</option></select></label>
+<p id="recommendation"></p>
+<label>Framing<select id="framing"><option value="auto">Auto</option><option value="fit">Fit whole scene</option><option value="fill">Fill screen</option></select></label>
+<label>Palette<select id="palette"><option value="native">Original</option><option value="mono">Silver</option><option value="amber">Amber</option><option value="ice">Ice</option><option value="custom">Custom</option></select></label>
+<label id="tint">Ink<input type="color" id="ink"></label>
+<div id="sliders"></div>
+<section><strong>Personal scene</strong>
+<p>Convert a local photo or muted video to ASCII. Up to 20 MB. One saved slot.</p>
+<label class="file">Choose image or video<input id="media" type="file" accept="image/png,image/webp,image/jpeg,video/mp4,video/webm"></label>
+<button id="remove">Remove local scene</button></section>
+</div>
+<div id="prefs" hidden>
+<label>Appearance<select id="appearance"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label>
+<label>Show clock<input type="checkbox" id="showClock"></label>
+<label>Seconds<input type="checkbox" id="seconds"></label>
+<label>12-hour clock<input type="checkbox" id="twelve"></label>
+<label>Greeting<input id="greeting" maxlength="32" placeholder="Optional text"></label>
+<label>Show search<input type="checkbox" id="showSearch"></label>
+<label>Engine<select id="engine"><option>Google</option><option>DuckDuckGo</option><option>Bing</option></select></label>
+<div class="row"><button id="export">Export settings</button><label class="file">Import settings<input id="import" type="file" accept=".json"></label></div>
+<p>Settings include favourites. Local media stays on this device.</p>
+<button id="full">Toggle fullscreen</button>
+<p>S Studio · Space pause · ← → scenes · / search · F fullscreen</p>
+</div>
+<div id="notice" role="status"></div>
+<div class="row status"><small id="saved">Saved locally</small><small id="fps"></small></div>
+<div class="row actions"><button id="reset">Reset settings</button><button id="done">Done</button></div>
+<p>01–08 by ASCII Magic · Starry Ridge photo by Vincentiu Solomon via Unsplash · 09–17 by Asciium</p>
+</dialog>
+</body></html>
