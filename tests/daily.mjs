@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {dailyScene} from '../selection.js';
+import {validateSettings} from '../settings.js';
+const a=new Date(2026,11,31,0),b=new Date(2026,11,31,23,59),c=new Date(2027,0,1);
+assert.equal(dailyScene([],a),null);
+assert.equal(dailyScene([11],c),11);
+const pool=[11,16,12];
+assert.equal(dailyScene(pool,a),dailyScene(pool,b));
+assert.notEqual(dailyScene(pool,a),dailyScene(pool,c));
+const defaults={quickRender:false,scene:0,added:[],favs:[],rotation:'off'};
+const validate=x=>validateSettings(x,defaults,['Sea']);
+assert.equal(validate({}).quickRender,false);
+assert.equal(validate({quickRender:true,rotation:'daily'}).quickRender,true);
+assert.throws(()=>validate({quickRender:'yes'}));
+assert.throws(()=>validate({rotation:'hourly'}));
+console.log('Daily rotation and opt-in settings passed');
