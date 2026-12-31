@@ -17,5 +17,5 @@ assert.equal(matchThemes('  NeOn   rain city ',catalogue)[0].slug,'neon-city-rai
 assert.equal(matchThemes('moon',catalogue).length,4);
 assert.deepEqual(matchThemes('no-such-moon-5211',catalogue),[]);
 assert.deepEqual(matchThemes('',catalogue),catalogue.slice(0,4));
-for(const q of [':',':moon','  :local-only  '])assert.equal(destination(q,'Google'),null);
+for(const q of [':',':moon','  :local-only  '])assert.equal(destination(q),null);
 console.log('Clock, local theme results and web search separation passed.');

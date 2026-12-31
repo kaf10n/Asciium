@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "version_name": "0.9.9 preview",
+  "version_name": "1.0.0-rc.1",
   "name": "Asciium",
-  "version": "0.9.9",
-  "description": "A world made of characters. Animated ASCII scenes, search and Asciium Studio.",
+  "version": "0.9.10",
+  "description": "Replace your new tab with animated ASCII and pixel art, a clock, shortcuts and search using your browser’s default provider.",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
@@ -15,5 +15,8 @@
   },
   "content_security_policy": {
     "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none';"
-  }
+  },
+  "permissions": [
+    "search"
+  ]
 }

@@ -6,7 +6,7 @@ const options={
   placement:["upper","centre","lower"],
   framing:['auto','fit','fill'],look:['auto','original','ascii','dense','binary','dots','classic'],
   appearance:['dark','light','system'],palette:['native','mono','amber','ice','custom'],
-  engine:['Google','DuckDuckGo','Bing'],rotation:['off','all','fav']
+  rotation:['off','all','fav']
 };
 const object=x=>x!==null && typeof x==='object' && Object.getPrototypeOf(x)===Object.prototype;
 function requireValid(ok){if(!ok)throw Error('Invalid settings')}
@@ -22,6 +22,11 @@ export function validateSettings(data,defaults,names){
   const out=structuredClone(defaults);
   const validId=n=>Number.isInteger(n)&&n>=0&&n<names.length&&!!names[n];
   for(const [key,v] of Object.entries(data)){
+    // Older profiles selected a provider. Only the browser decides now.
+    if(key==='engine'){
+      requireValid(['Google','DuckDuckGo','Bing'].includes(v));
+      continue;
+    }
     requireValid(Object.hasOwn(defaults,key)&&typeof v===typeof defaults[key]);
     // Keep the row when loading older nine-position layouts or backups.
     if(key==='placement' && /^(upper|centre|lower)-(left|right)$/.test(v)){

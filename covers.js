@@ -48,28 +48,46 @@ async function coverFrame(s){
     art={meta,frameAt:create()};
   }
   const d=layout(960,540,1,{...s,framing:'fit'},art?.meta);
-  surface.width=d.rw;surface.height=d.rh;
+  if(surface.width!==d.rw)surface.width=d.rw;
+  if(surface.height!==d.rh)surface.height=d.rh;
   paintScene(ctx,s,1.55,{},art,new GlyphAtlas());
   g.fillStyle='#090c13';g.fillRect(0,0,W,H);
   g.imageSmoothingQuality='high';
   g.drawImage(surface,(W-d.w*.6)/2,(H-d.h*.6)/2,d.w*.6,d.h*.6);
   if(asciiLooks.includes(s.look))miniature(s.look);
-  return small.toDataURL('image/webp',.96);
+  return new Promise((resolve,reject)=>small.toBlob(blob=>{
+    if(blob)resolve(blob);else reject(Error('Thumbnail encoding failed'));
+  },'image/webp',.96));
+}
+// Keep compressed blobs in the cache. Retire each URL on load or removal.
+const urls=new WeakMap();
+function release(img){
+  const url=urls.get(img);
+  if(url)URL.revokeObjectURL(url);
+  urls.delete(img);
+}
+function show(img,blob){
+  const url=URL.createObjectURL(blob);
+  urls.set(img,url);
+  img.onload=img.onerror=()=>release(img);
+  img.src=url;img.dataset.ready='yes';
 }
 let busy=false;
 async function drain(){
   if(busy)return;
   busy=true;
-  while(queue.size){
+  while(queue.size&&!document.hidden){
     const img=queue.values().next().value;queue.delete(img);
-    if(!img.isConnected)continue;
+    if(!img.isConnected||!img.getClientRects().length)continue;
     const {s,key}=pending.get(img);
     try{
-      if(!cache.has(key)){
+      let blob=cache.get(key);
+      if(!blob){
+        blob=await coverFrame(s);
         if(cache.size>=60)cache.delete(cache.keys().next().value);
-        cache.set(key,await coverFrame(s));
+        if(s.scene!==9)cache.set(key,blob);
       }
-      img.src=cache.get(key);img.dataset.ready='yes';
+      if(img.isConnected){show(img,blob);observer.unobserve(img)}
     }catch(e){console.error('Thumbnail failed',s.scene,e)}
     await new Promise(resolve=>requestAnimationFrame(resolve));
   }
@@ -78,12 +96,13 @@ async function drain(){
 const observer=new IntersectionObserver(entries=>{
   for(const entry of entries){
     if(!entry.isIntersecting){queue.delete(entry.target);continue}
-    queue.add(entry.target);observer.unobserve(entry.target);
+    queue.add(entry.target);
   }
   drain();
 });
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)drain()});
 export function clearCovers(parent){
-  for(const img of parent.querySelectorAll('img')){observer.unobserve(img);queue.delete(img)}
+  for(const img of parent.querySelectorAll('img')){release(img);observer.unobserve(img);queue.delete(img)}
   parent.replaceChildren();
 }
 export function cover(item,s){
@@ -92,7 +111,7 @@ export function cover(item,s){
   img.style.filter='brightness('+s.brightness+'%) contrast('+s.contrast+'%)';
   const key=[s.scene,s.look,s.palette,s.ink,s.density].join('/');
   item.append(img);
-  if(s.scene!==9&&cache.has(key)){img.src=cache.get(key);img.dataset.ready='yes';return}
+  if(s.scene!==9&&cache.has(key)){show(img,cache.get(key));return}
   if(s.scene===9)cache.delete(key);
   pending.set(img,{s,key});observer.observe(img);
 }

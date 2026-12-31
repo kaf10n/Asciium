@@ -19,7 +19,7 @@
 #clock[data-style=led] .calendar{border-color:#ff925b80}
 #clock[data-style=led] #period{color:#ff9158}
 
-/* All bars use the same search, engine and local theme controls. */
+/* All bars use the same web search and local theme controls. */
 
 #center[data-style=glass] #search{
   border-radius:40px;background:linear-gradient(110deg,#ffffff12,transparent 65%),#12131e99;
@@ -144,3 +144,5 @@
 @media(max-width:355px){
   #clock[data-style=relic] #inscription{height:21px}
 }
+
+#prefs a{color:inherit;text-underline-offset:3px}

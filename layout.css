@@ -68,3 +68,6 @@ footer #name{flex-shrink:1;min-width:0;max-width:calc(100vw - 2 * var(--edge) - 
 #positions span{pointer-events:none}
 
 #studio:has(#edit:not([hidden])) .actions{bottom:0;padding:8px 0;border-top:1px solid var(--line)}
+
+/* The modal owns interaction. Keep the launcher's footprint for the preview. */
+body:has(#studio[open]) #open{visibility:hidden}
