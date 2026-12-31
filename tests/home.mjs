@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {matchThemes,readout} from '../home.js';
+import {destination} from '../search.js';
+import {catalogue} from '../catalog.js';
+
+const jan=new Date(2026,0,1,0,2,3);
+assert.deepEqual(readout(jan,true,true),{digits:'12:02:03',period:'AM',weekday:'Thursday',date:'01 Jan 2026'});
+assert.equal(readout(jan,false,false).digits,'00:02');
+jan.setHours(12);
+assert.equal(readout(jan,true,false).period,'PM');
+assert.equal(readout(jan,true,false).digits,'12:02');
+jan.setHours(23);
+assert.equal(readout(jan,true,false).digits,'11:02');
+assert.equal(readout(jan,false,true).digits,'23:02:03');
+assert.equal(readout(jan,false,true).period,'');
+assert.equal(matchThemes('  NeOn   rain city ',catalogue)[0].slug,'neon-city-rain');
+assert.equal(matchThemes('moon',catalogue).length,4);
+assert.deepEqual(matchThemes('no-such-moon-5211',catalogue),[]);
+assert.deepEqual(matchThemes('',catalogue),catalogue.slice(0,4));
+for(const q of [':',':moon','  :local-only  '])assert.equal(destination(q,'Google'),null);
+console.log('Clock, local theme results and web search separation passed.');
