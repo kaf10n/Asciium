@@ -6,7 +6,7 @@ import {GlyphAtlas} from './vendor/runtime/canvas.js';
 // Only draw visible thumbnails. Keep one reusable raster surface and a bounded
 // cache of small images, independent of the wallpaper's animation state.
 const surface=document.createElement('canvas'), ctx=surface.getContext('2d',{alpha:false});
-const small=document.createElement('canvas'), g=small.getContext('2d');
+const small=document.createElement('canvas'), g=small.getContext('2d',{willReadFrequently:true});
 const cache=new Map(),pending=new WeakMap(),queue=new Set();
 const W=576,H=324;
 small.width=W;small.height=H;

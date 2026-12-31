@@ -1,18 +1,13 @@
 *{box-sizing:border-box}
 body{margin:0;color:#eeeff2;background:#090c13;font:14px Arial,sans-serif}
-canvas,body:before{position:fixed;inset:0;width:100%;height:100%}
-body:before{content:"";z-index:1;pointer-events:none;background:linear-gradient(#05091266,transparent 30%,transparent 74%,#05091280)}
+canvas,#home:before{position:fixed;inset:0;width:100%;height:100%}
+#home:before{content:"";z-index:1;pointer-events:none;background:linear-gradient(#05091266,transparent 30%,transparent 74%,#05091280)}
 button,input,select{font:inherit;color:inherit}
 button,input{background:none;border:none;padding:0}
 button,select,input[type=range],input[type=checkbox]{cursor:pointer}
 button{min-height:36px;min-width:36px}
 button:hover{color:#ff7845}
-header,footer,.row,label,form{display:flex;align-items:center;justify-content:space-between}
-header,footer{position:fixed;z-index:2;left:4%;right:4%;text-shadow:0 1px 5px #000}
-header{top:5%;align-items:flex-start}footer{bottom:4%;font:12px monospace}
-time{font-size:clamp(30px,3.4vw,54px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-#date{font:11px monospace;text-transform:uppercase;letter-spacing:1px;margin-top:6px}
-#query{flex:1;min-width:0;outline:none}
+.row,label{display:flex;align-items:center;justify-content:space-between}
 dialog{color-scheme:dark;--bg:#1d1d1d;--ink:#dededa;--muted:#aaa9a5;--line:#393936;position:fixed;inset:0 0 0 auto;margin:0;width:min(340px,92vw);height:100%;max-height:100%;max-width:100%;overflow:auto;background:var(--bg);color:var(--ink);border:0;border-left:1px solid var(--line);padding:24px 26px;accent-color:#ef612b}
 dialog.light{color-scheme:light;--bg:#eae9e4;--ink:#242422;--muted:#60605c;--line:#c5c5bf}
 dialog::backdrop{background:transparent}
@@ -30,7 +25,7 @@ input[type=range]{width:100%;margin:4px 0 12px;height:5px}
 .status{margin-top:24px}
 [hidden]{display:none}
 [hidden]{display:none!important}
-#greet{font:13px monospace;margin-bottom:5px}
+
 dialog{width:min(368px,94vw);padding:16px 22px;overscroll-behavior:contain}
 nav{display:flex;margin:12px 0 16px;border-bottom:1px solid var(--line)}
 nav button{flex:1;color:var(--muted);font:13px monospace}
@@ -47,15 +42,14 @@ h1{font-size:25px;letter-spacing:-1px;margin:12px 0}
 #sliders{margin:10px 0}
 input[type=range]{height:16px}
 input[type=checkbox]{width:17px;height:17px}
-#clock{max-width:80%;overflow-wrap:anywhere}
-#name{text-shadow:0 1px 4px #000}
+
 @media(max-width:650px){
 dialog{inset:auto 0 0 0;width:100%;max-width:none;height:54dvh;padding:10px 20px 25px}
 dialog>div:first-child{display:none}
 nav{position:sticky;top:-10px;background:var(--bg);z-index:3;margin-top:0}
-body:has(dialog[open]) #center{visibility:hidden}
+
 .actions{position:sticky;bottom:-25px;background:var(--bg);padding:8px 0 14px}
-#greeting,#query{font-size:16px}
+#greeting{font-size:16px}
 }
 .brand{display:flex;gap:10px;align-items:center;font-size:23px;letter-spacing:-1.4px}
 .brand img{image-rendering:pixelated}
@@ -90,62 +84,11 @@ dialog{width:min(428px,94vw);scrollbar-width:thin}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:appear .16s ease-out}}
 @keyframes appear{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-/* Glass search panel */
-#center{position:fixed;z-index:2;left:50%;top:47%;transform:translate(-50%,-50%);width:min(660px,calc(100% - 36px))}
-#center form{
-  display:block;padding:0 4px 0 13px;border-radius:29px;
-  border:1px solid #ffffff38;background:#10141ce6;
-  box-shadow:0 12px 35px -12px #0009,inset 0 1px #ffffff12;
-  transition:border-color .16s,background-color .16s;
-}
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  #center form{background:linear-gradient(#ffffff0b,transparent 55%),#10131bb5;
-    backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%)}
-}
-#center form:focus-within{border-color:#ffffff8c}
-.query-line{display:flex;align-items:center}
-.query-line{gap:13px;min-height:58px;padding:0 7px;color:#d3d6de}
-#query{font:16px/1.35 system-ui,sans-serif;caret-color:#ff7441;color:#fff}
-#query::placeholder{color:#d4d7de;opacity:.92}
-#keyHint{font:12px monospace;min-width:22px;line-height:21px;text-align:center;border:1px solid #ffffff36;border-radius:6px;color:#ddd}
-form:focus-within #keyHint{visibility:hidden}
-#clear{font-size:22px}
-#send{display:grid;place-items:center;flex:none;margin-left:auto;border-radius:50%;background:#fd713e;color:#181717}
-#send:disabled{background:#ffffff23;color:#d5d9e0;cursor:default}
-#send:enabled:hover{background:#ff9066}
-@media(max-width:650px){
- #keyHint{display:none}
- #center{width:calc(100% - 24px)}
- #center form{padding:0 2px 0 7px;border-radius:27px}
- .query-line{gap:9px;min-height:54px}
- #send{min-width:40px;min-height:40px}
-}
-
-#send:disabled{display:none}
-
-/* Leave the horizon open on narrow screens. */
-body.coast #center{top:43%;width:min(660px,50vw)}
-@media(max-width:860px),(max-aspect-ratio:3/2){
-  body.coast #center{top:73%;width:min(540px,calc(100% - 32px))}
-}
-
 #categories{flex-wrap:wrap}
 #categories button{flex-basis:23%;padding:0 3px}
 #categories button:nth-child(n+5){flex-basis:31%}
-/* Keep the sword, campfire and planet clear of the search field. */
-body:is([data-scene="11"],[data-scene="13"],[data-scene="14"],[data-scene="15"],[data-scene="17"]) #center{top:29%;width:min(550px,43vw)}
-body:is([data-scene="12"],[data-scene="16"]) #center{top:83%}
-@media(max-width:860px),(max-aspect-ratio:3/2){
- body[data-scene]:is([data-scene="11"],[data-scene="13"],[data-scene="14"],[data-scene="15"],[data-scene="17"]) #center{width:calc(100% - 32px);top:24%}
-}
-
 canvas:first-of-type{margin:auto;z-index:0;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
 #ambient{z-index:-1;filter:blur(36px) brightness(.5);transform:scale(1.18);pointer-events:none}
-body:is([data-scene="1"],[data-scene="5"],[data-scene="6"],[data-scene="7"]) #center{top:22%}
-body[data-scene="0"] #center{top:44%}
-@media (max-aspect-ratio: 1/1){body.framed[data-scene] #center{top:calc(53% + 28.125vw);width:min(540px,calc(100% - 32px))}}
-@media (max-aspect-ratio: 1/1) and (max-height: 540px){body.framed[data-scene] #center{top:75%}}
-
 /* Discover */
 nav button[data-tab=discover]{flex:1.24}
 
@@ -168,8 +111,6 @@ nav button[data-tab=discover]{flex:1.24}
 #applyArt{color:#140f0d;background:#ff7845;font-weight:600;font-size:12px;padding:0 10px}
 #dropArt{font:20px monospace}
 #artSearch:focus,#group:focus{outline:1px solid #ff7845}
-body[data-extra=true] #center{top:79%}
-@media(max-aspect-ratio:1/1){body.framed[data-extra=true][data-scene] #center{top:calc(54% + 28vw)}}
 
 /* Frame previews in the space left by the open Studio drawer. */
 body:has(#studio[open] :is(#discover,#gallery):not([hidden])) :is(#center,header,footer){visibility:hidden}
@@ -184,7 +125,7 @@ body:has(#studio[open] :is(#discover,#gallery):not([hidden])) canvas:first-of-ty
   }
 }
 #studio:has(:is(#discover,#gallery):not([hidden])){padding-bottom:20px}
-#studio:has(:is(#discover,#gallery):not([hidden])) .actions{bottom:-20px;z-index:3}
+#studio .actions{bottom:-20px;z-index:3}
 
 #matches img{background:#090c13}
 #matches small{display:block;margin-top:4px;font-size:10px;letter-spacing:0}

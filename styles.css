@@ -1,0 +1,146 @@
+/* The clock faces share one accessible, local time. */
+#numerals,#dial,.prompt{display:none}
+#clock:is([data-style=swiss],[data-style=dial]) #face{display:none}
+#clock:is([data-style=swiss],[data-style=dial]) #numerals{display:block;font-variant-numeric:tabular-nums}
+#clock:is([data-style=swiss],[data-style=dial]) .calendar{
+  display:flex;align-items:center;padding:0;border:0;margin:0;gap:9px;
+  font:500 13px/1.25 var(--sans);letter-spacing:0;text-transform:none
+}
+#clock:is([data-style=swiss],[data-style=dial]) #date{font:inherit;letter-spacing:0}
+#clock:is([data-style=swiss],[data-style=dial]) #date:before{content:'';display:inline-block;width:4px;height:4px;background:var(--orange);border-radius:50%;margin:0 9px 3px 0}
+#clock[data-style=swiss] .readout{flex-direction:column;gap:9px;align-items:flex-start}
+#clock[data-style=swiss] #time{font:500 clamp(40px,4vw,68px)/.94 var(--sans);letter-spacing:-.055em;margin-left:-.055em}
+#clock[data-style=swiss] #period{letter-spacing:0}
+#clock[data-style=dial] .readout{display:grid;grid-template-columns:auto 1fr;gap:3px 16px}
+#clock[data-style=dial] #dial{display:block;width:66px;grid-row:1/3}
+#clock[data-style=dial] #time{align-self:end;font:600 24px/1 var(--mono);letter-spacing:-.04em}
+#clock[data-style=dial] .calendar{align-self:start}
+#clock[data-style=led] #face{color:#ff9158;filter:drop-shadow(0 0 9px #ff6c2438) drop-shadow(0 1px 2px #000)}
+#clock[data-style=led] .calendar{border-color:#ff925b80}
+#clock[data-style=led] #period{color:#ff9158}
+
+/* All bars use the same search, engine and local theme controls. */
+
+#center[data-style=glass] #search{
+  border-radius:40px;background:linear-gradient(110deg,#ffffff12,transparent 65%),#12131e99;
+  box-shadow:inset 0 1px #ffffff1a,0 8px 36px -5px #0006;backdrop-filter:blur(26px) saturate(145%);
+  padding-inline:13px
+}
+#center[data-style=glass] #search:not(:focus-within){border-color:#ffffff57}
+#center[data-style=glass] :is(#source,#send,#clear,#keyHint){border-radius:30px}
+#center[data-style=glass] #source svg:first-child{color:var(--paper)}
+#center[data-style=glass]:not(.finding) .lens{display:none}
+#center[data-style=glass]:not(.finding) #source:before{
+  content:'';width:19px;height:19px;background:radial-gradient(circle at 40% 40%,transparent 5px,currentColor 5.6px 6.8px,transparent 7.4px),linear-gradient(45deg,transparent 42%,currentColor 43% 57%,transparent 58%) right bottom / 7px 7px no-repeat
+}
+#center[data-style=glass]:not(.finding) #source svg:first-child{display:none}
+#center[data-style=glass] #query{border:0;padding-left:5px}
+#center[data-style=terminal] #search{
+  background:#080a10c9;border-width:0 0 2px;border-radius:0;border-bottom-color:#e2e4eb91;
+  min-height:52px;padding:4px 8px
+}
+#center[data-style=terminal] #search:focus-within{border-color:var(--orange)}
+#center[data-style=terminal] #source{width:48px;gap:4px}
+#center[data-style=terminal]:not(.finding) .prompt{display:block}
+#center[data-style=terminal] .lens{display:none}
+#center[data-style=terminal] #query{font-family:var(--mono);border:none;padding-left:2px}
+#center[data-style=terminal] :is(#keyHint,#send){background:transparent;border:none;box-shadow:none;color:var(--orange)}
+#center[data-style=terminal] #keyHint:before{content:'[ / ]';font-size:13px;white-space:nowrap}
+#center[data-style=terminal] #keyHint{font-size:0}
+#center[data-style=terminal] .popover{border-radius:0}
+#center[data-style=compact] #search{border-radius:7px;padding:4px 6px;min-height:46px}
+#center[data-style=compact] #source{width:52px;gap:6px}
+#center[data-style=compact] #query{font-size:14px;padding-left:12px}
+#center[data-style=compact] #source svg:first-child{width:17px}
+#center[data-style=compact]:not(:has(#query:focus)):has(#query:placeholder-shown){max-width:320px}
+#center[data-style=compact]:not(:has(#query:focus)) #keyHint{display:none}
+@media(prefers-reduced-motion:no-preference){
+  #center[data-style=compact]{max-width:590px;transition:max-width .2s ease}
+}
+@media(max-width:760px){
+  #clock[data-style=swiss] #time{font-size:36px}
+  #clock[data-style=dial] #dial{width:48px}
+  #clock[data-style=dial] #time{font-size:19px}
+  #clock[data-style=dial] .readout{column-gap:10px}
+  #clock:is([data-style=swiss],[data-style=dial]) .calendar{font-size:11px}
+  #center[data-style=terminal] #query::placeholder{font-size:13px}
+  #center[data-style=glass] #search{padding-inline:7px}
+}
+@media(max-width:370px){
+  #clock[data-style=dial] #time{font-size:17px}
+  #center #query::placeholder{font-size:12px}
+  #center[data-style=terminal] #query::placeholder{font-size:11px}
+}
+@media(max-height:450px){
+  #clock[data-style=swiss] #time{font-size:30px}
+  #clock[data-style=dial] #dial{width:44px}
+}
+
+/* Native radios allow arrow-key comparison in Settings. */
+#homeOptions{border-bottom:1px solid var(--line);margin-bottom:10px}
+#homeOptions fieldset{border:none;padding:0;margin:0 0 16px}
+#homeOptions legend{padding:0;margin:0 0 7px;font-size:13px}
+#homeOptions fieldset div{display:flex;gap:3px}
+#homeOptions label{flex:1;position:relative}
+#homeOptions input{opacity:0;position:absolute;width:100%;height:100%;margin:0;cursor:pointer}
+#homeOptions span{width:100%;font:12px/36px var(--mono);text-align:center;background:var(--line)}
+#homeOptions input:checked+span{color:var(--bg);background:var(--ink);box-shadow:inset 0 -2px #ff6f35}
+#homeOptions input:focus-visible+span{outline:2px solid #ff7034;outline-offset:1px}
+#homeOptions label:hover span{box-shadow:inset 0 -2px #ff6f35}
+/* Dark fantasy faces share the normal clock's time, date and accessibility text. */
+#homeOptions fieldset div+div{margin-top:3px}
+#ornament,#inscription{display:none}
+#clock:is([data-style=vesper],[data-style=thorn],[data-style=relic]) {
+  --metal:#ebc487;
+  --ivory:#fff1d9;
+  --height:clamp(43px,3.9vw,57px);
+  --roman:Georgia,'Times New Roman',serif;
+  & #face{display:none}
+  & #inscription{display:block;color:var(--ivory);height:var(--height);width:auto;filter:drop-shadow(0 2px 3px #050307bc)}
+  & .jewel{fill:var(--metal)}
+  & .readout{flex-direction:column;align-items:center;width:max-content;max-width:100%}
+  & #period:not(:empty){color:var(--metal);font:13px var(--roman);margin:0 0 3px 6px;letter-spacing:.06em}
+  & .calendar{display:flex;line-height:1;align-items:center;white-space:nowrap;gap:9px;margin:0;padding:0;border:0;color:var(--ivory);font:11px var(--roman);letter-spacing:1.65px;text-shadow:0 1px 3px #000,0 0 8px #000}
+  & #date{color:inherit;font:inherit;letter-spacing:inherit}
+  & #date:before{content:"";display:inline-block;width:4px;height:4px;transform:rotate(45deg);margin:0 9px 2px 0;background:var(--metal)}
+  & #ornament{display:block;color:var(--metal);width:100%;max-width:215px;height:14px;margin:2px 0 5px}
+  & #greet{font-family:var(--roman);color:var(--ivory)}
+}
+#clock[data-style=vesper] .sword,#clock[data-style=thorn] .star{display:none}
+#clock[data-style=thorn]{
+  --metal:#fa805c;--ivory:#f9eee0;
+  & #ornament{color:#d9b493}
+  & .calendar{letter-spacing:1.35px}
+}
+#clock[data-style=relic]{
+  --metal:#e48a51;--ivory:#ffe2ac;
+  & .readout{flex-direction:row;gap:17px}
+  & #inscription{height:clamp(36px,3vw,47px);filter:drop-shadow(0 2px #a65631) drop-shadow(0 2px 3px #000)}
+  & #ornament,& #date:before{display:none}
+  & .calendar{display:grid;gap:4px;border-left:2px solid var(--metal);padding-left:13px;font:600 12px var(--mono);letter-spacing:1px}
+  & #date{color:#e6ccb0;font-size:11px;letter-spacing:.6px}
+}
+@media(max-width:900px),(max-height:580px){
+  #clock:is([data-style=vesper],[data-style=thorn],[data-style=relic]){
+    --height:36px;
+    & .calendar{font-size:10px;letter-spacing:1px}
+    & #ornament{height:10px;margin:1px 0 4px}
+    & #period:not(:empty){font-size:10px}
+  }
+  #clock[data-style=relic]{
+    & #inscription{height:28px}
+    & .readout{gap:10px}
+    & .calendar{padding-left:8px}
+    & #date{font-size:10px}
+  }
+}
+@media(max-width:420px){
+  #clock[data-style=relic]{
+    & #inscription{height:24px}
+    & .calendar{font-size:9px;letter-spacing:.3px}
+    & #date{font-size:9px;letter-spacing:.2px}
+  }
+}
+@media(max-width:355px){
+  #clock[data-style=relic] #inscription{height:21px}
+}

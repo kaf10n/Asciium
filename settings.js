@@ -1,11 +1,22 @@
+import {web} from './search.js';
 export const limits={speed:[25,200],brightness:[25,125],contrast:[50,150],density:[50,150]};
 const options={
+  clockStyle:["vesper","thorn","relic","matrix","swiss","dial","led"],
+  searchStyle:["studio","glass","terminal","compact"],
+  placement:["upper-left","upper","upper-right","centre-left","centre","centre-right","lower-left","lower","lower-right"],
   framing:['auto','fit','fill'],look:['auto','original','ascii','dense','binary','dots','classic'],
   appearance:['dark','light','system'],palette:['native','mono','amber','ice','custom'],
   engine:['Google','DuckDuckGo','Bing'],rotation:['off','all','fav']
 };
 const object=x=>x!==null && typeof x==='object' && Object.getPrototypeOf(x)===Object.prototype;
 function requireValid(ok){if(!ok)throw Error('Invalid settings')}
+export function shortcut(label,address){
+  requireValid(typeof label==='string'&&typeof address==='string');
+  const name=label.trim(),url=web(address.trim());
+  requireValid(name&&name.length<=24&&!/[\x00-\x1f\x7f]/.test(name));
+  requireValid(url&&url.length<=1024);
+  return {name,url};
+}
 export function validateSettings(data,defaults,names){
   requireValid(object(data));
   const out=structuredClone(defaults);
@@ -19,6 +30,11 @@ export function validateSettings(data,defaults,names){
     }
     if(key==='ink')requireValid(/^#[0-9a-f]{6}$/i.test(v));
     if(key==='greeting')requireValid(v.length<=32&&!/[\u0000-\u001f\u007f]/.test(v));
+    if(key==='shortcuts'){
+      requireValid(Array.isArray(v)&&v.length<=6);
+      out.shortcuts=v.map(item=>shortcut(item?.name,item?.url));
+      continue;
+    }
     if(key==='scene')requireValid(validId(v));
     if(key==='styles'){
       requireValid(object(v));

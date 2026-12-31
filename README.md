@@ -22,7 +22,7 @@
 
 ## Install
 
-**v0.9.3 preview** runs locally on desktop. No account or build step required.
+**v0.9.8 preview** runs locally on desktop. No account or build step required.
 
 1. [Download the ZIP](https://github.com/kaf10n/Asciium/archive/refs/heads/main.zip) and extract it somewhere you’ll keep it.
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
@@ -30,6 +30,20 @@
 4. Select the extracted folder that contains `manifest.json`. Open a new tab and keep the change if prompted.
 
 To update, replace the files in that same folder and click **Reload** on Asciium’s extension card. Disable the extension to restore your previous new tab.
+
+## New tab
+
+Open the grid and choose **Settings**. New installs pair the Vesper clock with the Studio search bar. Try Thorn for Gothic lettering or Relic for pixel numerals. Matrix, Swiss, Dial and LED remain available, along with the Glass, Terminal and Compact search bars. Press **S** and pick a spot on the nine-position grid in Studio. The preview shows the new layout immediately. **Show shortcuts** lets you add up to six named web links under the bar. You can hide search and shortcuts independently. Hiding shortcuts keeps them saved. Exported settings include shortcut URLs. Compact expands when focused. Changes save locally, including your choices in a settings export.
+
+![Vesper, Thorn and Relic paired with the Studio search bar](docs/preview/clocks.png)
+
+![Four examples of clock and search bar combinations](docs/preview/styles.png)
+
+Press **/** to search or open a web address. Click the orange magnifier to switch between Google, DuckDuckGo and Bing. The choice is saved in Settings.
+
+Type **:moon** to find a wallpaper locally. Use **↑** and **↓** to move through up to four matches and **Enter** to apply one. This adds it to your Library if needed. For the full list, open Discover.
+
+Click the scene title to open Library. Hover over the scene title or focus it with Tab to reveal the playback controls. Use these controls to change scenes, pause or resume animation, and toggle fullscreen. Settings can hide the clock or search bar, switch to 12-hour time or show seconds.
 
 ## Discover
 
@@ -62,6 +76,7 @@ Click the page first if your browser’s address bar has focus.
 | Key | Action |
 | --- | --- |
 | <kbd>/</kbd> | Focus search. Enter a URL or search with Google, DuckDuckGo or Bing. |
+| <kbd>:</kbd> | Find a theme offline. Use the arrow keys and Enter to apply it. |
 | <kbd>Esc</kbd> | Clear the search field. Press again to leave it. |
 | <kbd>←</kbd> <kbd>→</kbd> | Move through your Library |
 | <kbd>Space</kbd> | Pause or resume animation |
@@ -72,7 +87,7 @@ Click the page first if your browser’s address bar has focus.
 
 Asciium requests no extension or host permissions. It blocks web addresses with embedded login details instead of submitting them as searches. Keep passwords, tokens and private links out of the search box. See [SECURITY.md](SECURITY.md) for reporting and limits.
 
-Search terms go to the selected provider when you submit. Asciium has no analytics and loads its artwork locally. Dashboards and charts show sample data.
+Submit links on their own. Searches with embedded HTTP or HTTPS links are blocked to avoid sharing private URLs. Search terms go to the selected provider when you submit. Asciium has no analytics and loads its artwork locally. Dashboards and charts show sample data.
 
 **Settings → Export settings** saves your preferences, pins, favourites and added scenes as JSON. Personal media stays in the browser. Asciium stores one original file, including any audio track, in IndexedDB. Use **Remove local scene** to delete it.
 
@@ -81,7 +96,7 @@ Search terms go to the selected provider when you submit. Asciium has no analyti
 
 The extension uses plain JavaScript modules. After editing files, reload the unpacked extension and open a fresh tab.
 
-- [app.js](app.js) handles the controls, settings and navigation. [search.js](search.js) routes searches and URLs.
+- [app.js](app.js) handles the controls, settings and navigation. [home.js](home.js) draws the clock and manages theme suggestions. [search.js](search.js) routes searches and URLs.
 - [selection.js](selection.js) holds the featured order and style recommendations. [catalog.js](catalog.js) maps stable IDs to local artwork. [covers.js](covers.js) renders thumbnails.
 - [scene.js](scene.js) runs the animation loop and draws Signal Tide. [framing.js](framing.js) calculates the canvas size. Hidden tabs stop drawing, and reduced motion starts playback paused.
 - [coast.js](coast.js) draws Last Light. [plates.js](plates.js) renders seven other originals in pixel art and samples them for character rendering. [nocturnes.js](nocturnes.js) preserves the Classic ASCII drawings.
@@ -93,14 +108,18 @@ Run these checks from the repository root with Node.js 24. The rest of the [test
 node tests/catalog.mjs
 node tests/discover.mjs
 node tests/search.mjs
+node tests/home.mjs
+node tests/styles.mjs
+node tests/inscription.mjs
 node tests/security.mjs
+node tests/media.mjs
 ```
 
 </details>
 
 ## Credits
 
-Built by [kaf10n](https://github.com/kaf10n). The search design takes inspiration from [ASCII Animals](https://github.com/Pawan-webdeveloper/Ascii-Animals-extension).
+Built by [kaf10n](https://github.com/kaf10n). The first search bar was inspired by [ASCII Animals](https://github.com/Pawan-webdeveloper/Ascii-Animals-extension).
 
 [ASCII Magic](https://github.com/kailashsr38/ascii-magic-art) supplies the renderer, toolkit and 716 pieces, including eight adapted for the starter Library. See the [upstream license](vendor/LICENSE) and [attribution notes](vendor/NOTICE).
 
