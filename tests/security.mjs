@@ -9,7 +9,8 @@ const read=name=>readFileSync(new URL(name,root),'utf8');
 const manifest=JSON.parse(read('manifest.json'));
 assert.equal(manifest.manifest_version,3);
 assert.deepEqual(manifest.chrome_url_overrides,{newtab:'index.html'});
-const allowed=['manifest_version','version','version_name','name','description','icons','chrome_url_overrides','content_security_policy'];
+assert.deepEqual(manifest.permissions,['search']);
+const allowed=['permissions','manifest_version','version','version_name','name','description','icons','chrome_url_overrides','content_security_policy'];
 for(const key of Object.keys(manifest))assert.ok(allowed.includes(key),'Review extension capability '+key);
 const policy=manifest.content_security_policy.extension_pages;
 assert.deepEqual(policy.split(';').map(x=>x.trim()).filter(Boolean).sort(),[
@@ -27,10 +28,12 @@ for(const file of readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.js')
   }
 }
 await assert.rejects(loadArt('unknown'));
-const defaults={scene:11,added:[],pins:[],favs:[],styles:{},look:'auto',engine:'Google',brightness:100,greeting:''};
+const defaults={scene:11,added:[],pins:[],favs:[],styles:{},look:'auto',brightness:100,greeting:''};
 const names=Array.from({length:726},(_,i)=>'theme'+i);
 const validate=obj=>validateSettings(obj,defaults,names);
 assert.deepEqual(validate(defaults),defaults);
+for(const engine of ['Google','DuckDuckGo','Bing'])assert.deepEqual(validate({...defaults,engine}),defaults);
+assert.doesNotMatch(read('index.html'),/data-engine|id="engine"/);
 for(const v of [null,[],{engine:'unlisted'},{styles:[]},{styles:{11:'bad'}},{scene:800},
   {styles:{0:'classic'}},{pins:[9]},{favs:[411]},{added:[1]},{scene:18},{brightness:NaN},
   {greeting:'x'.repeat(33)},JSON.parse('{"__proto__":{}}')])assert.throws(()=>validate(v));

@@ -9,7 +9,7 @@ const backup=settings=>readBackup(new Blob([JSON.stringify({asciium:2,settings})
 assert.deepEqual(await backup({scene:0}),defaults);
 for(const clockStyle of ['vesper','thorn','relic','matrix','swiss','dial','led']){
   for(const searchStyle of ['studio','glass','terminal','compact']){
-    for(const placement of ['centre','lower']){
+    for(const placement of ['upper','centre','lower']){
       const state={...defaults,clockStyle,searchStyle,placement};
       assert.deepEqual(await backup(state),state);
     }
@@ -18,4 +18,4 @@ for(const clockStyle of ['vesper','thorn','relic','matrix','swiss','dial','led']
 for(const k of ['placement','clockStyle','searchStyle']){
   assert.throws(()=>validateSettings({[k]:'bad'},defaults,names));
 }
-console.log('56 style combinations, legacy settings, invalid values and hand positions passed.');
+console.log('84 style combinations, legacy settings, invalid values and hand positions passed.');
