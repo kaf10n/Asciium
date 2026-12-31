@@ -20,32 +20,10 @@
   <div id="clock">
     <div id="greet"></div>
     <div class="readout">
-      <svg id="dial" viewBox="-32 -32 64 64" aria-hidden="true">
-        <circle r="31" fill="#101017" fill-opacity=".72" stroke="currentColor" stroke-width="1"/>
-        <path id="ticks" stroke="currentColor" fill="none"/>
-        <g stroke="currentColor" stroke-linecap="round">
-          <path id="hours" d="M0 3V-14" stroke-width="3"/>
-          <path id="minutes" d="M0 3V-22" stroke-width="2"/>
-          <path id="sweep" d="M0 6V-24" stroke="var(--orange)" stroke-width="1.4"/>
-        </g>
-        <circle r="2.4" fill="var(--orange)"/>
-      </svg>
       <time id="time">
-        <svg id="inscription" aria-hidden="true" fill="currentColor" fill-rule="evenodd"></svg>
-        <svg id="face" viewBox="0 0 126 34" fill="currentColor" aria-hidden="true"><path id="pixels"/><path id="separators"/></svg>
-        <span id="numerals" aria-hidden="true"></span>
+        <svg id="face" viewBox="0 0 126 34" fill="currentColor" aria-hidden="true"></svg>
         <span id="spokenTime" class="sr"></span><span aria-hidden="true" id="period"></span>
       </time>
-      <svg id="ornament" viewBox="0 0 180 14" fill="currentColor" aria-hidden="true">
-        <g class="star">
-          <path d="M0 7L75 6L81 7L75 8Z M180 7L105 6L99 7L105 8Z M90 0L92 5L98 7L92 9L90 14L88 9L82 7L88 5Z"/>
-          <path d="M80 7L86 6L85 2L90 7L85 12L86 8Z M100 7L94 6L95 2L90 7L95 12L94 8Z" opacity=".6"/>
-        </g>
-        <g class="sword">
-          <path d="M0 7L4 4L8 6H24L22 0L27 3L28 5L164 5.6L180 7L164 8.4L28 9L27 11L22 14L24 8H8L4 10Z"/>
-          <path d="M34 7L169 7L37 8Z" fill="#493737"/>
-        </g>
-      </svg>
       <div class="calendar"><span id="day"></span><span id="date"></span></div>
     </div>
   </div>
@@ -96,11 +74,11 @@
 </footer>
 </div>
 <dialog id="studio" aria-label="Asciium Studio">
-<div class="row"><strong class="brand"><img width="30" height="30" src="icons/48.png" alt="">Asciium</strong><button id="close" aria-label="Close Studio">&#10005;</button></div>
+<div class="row"><strong class="brand"><img width="30" height="30" src="icons/48.png" alt="">Asciium</strong><button id="close" title="Close (Esc)" aria-label="Close Studio">&#10005;</button></div>
 <nav><button data-tab="gallery">Library</button><button data-tab="discover">Discover</button><button data-tab="edit">Studio</button><button data-tab="prefs">Settings</button></nav>
 <div id="discover" hidden>
 <div class="row magicTitle"><strong id="shelf">Featured</strong><small id="count" aria-live="polite"></small></div>
-<div class="findArt"><input type="search" id="artSearch" aria-label="Search all themes" placeholder="Search scenes or tags" autocomplete="off"><select id="group" aria-label="Collection"><option value="">All themes</option><option value="originals">Asciium Originals</option><option value="magic">ASCII Magic</option><option value="pinned">Pinned</option><option value="added">In library</option></select></div>
+<div class="findArt"><input type="search" id="artSearch" aria-label="Search all themes" placeholder="Find a scene" autocomplete="off"><select id="group" aria-label="Collection"><option value="">All themes</option><option value="originals">Asciium Originals</option><option value="magic">ASCII Magic</option><option value="pinned">Pinned</option><option value="added">In library</option></select></div>
 <div class="row pager"><button id="prevArt" aria-label="Previous page">←</button><small id="pageNo"></small><button id="nextArt" aria-label="Next page">→</button></div>
 <div id="picked" hidden><div><strong id="pieceTitle"></strong><small id="pieceSource"></small></div><button id="pinArt" title="Pin to the front of Discover on this device">Pin</button><button id="dropArt" aria-label="Remove from library" title="Remove from library">−</button><button id="applyArt">Add &amp; apply</button></div>
 <div id="matches"></div>
@@ -110,7 +88,7 @@
 <div id="gallery">
 <div class="row"><small>COLLECTION</small><button id="filter">☆ Favourites</button></div>
 <div id="categories" role="group" aria-label="Filter by style or topic"></div><div id="list"></div>
-<label>On new tab<select id="rotation"><option value="off">Last scene</option><option value="all">Rotate all</option><option value="fav">Rotate favourites</option></select></label>
+<label>On new tab<select id="rotation"><option value="off">Last scene</option><option value="all">Rotate all</option><option value="fav">Rotate favourites</option><option value="daily">Daily favourite</option></select></label>
 <p id="tip"></p>
 </div>
 <div id="edit" hidden>
@@ -144,8 +122,7 @@
 </div>
 <div id="prefs" hidden>
 <div id="homeOptions">
-<fieldset><legend>Clock</legend><div><label><input type="radio" name="clockStyle" value="vesper"><span>Vesper</span></label><label><input type="radio" name="clockStyle" value="thorn"><span>Thorn</span></label><label><input type="radio" name="clockStyle" value="relic"><span>Relic</span></label></div>
-<div><label><input type="radio" name="clockStyle" value="matrix"><span>Matrix</span></label><label><input type="radio" name="clockStyle" value="swiss"><span>Swiss</span></label><label><input type="radio" name="clockStyle" value="dial"><span>Dial</span></label><label><input type="radio" name="clockStyle" value="led"><span>LED</span></label></div></fieldset>
+<fieldset id="clockOptions"><legend>Clock</legend><div><label><input type="radio" name="clockStyle" value="matrix"><span>Matrix</span></label><label><input type="radio" name="clockStyle" value="led"><span>LED</span></label><label><input type="radio" name="clockStyle" value="swiss"><span>Swiss</span></label></div></fieldset>
 <fieldset><legend>Search bar</legend><div><label><input type="radio" name="searchStyle" value="studio"><span>Studio</span></label><label><input type="radio" name="searchStyle" value="glass"><span>Glass</span></label><label><input type="radio" name="searchStyle" value="terminal"><span>Terminal</span></label><label><input type="radio" name="searchStyle" value="compact"><span>Compact</span></label></div></fieldset>
 
 </div>
@@ -155,16 +132,17 @@
 <label>12-hour clock<input type="checkbox" id="twelve"></label>
 <label>Greeting<input id="greeting" maxlength="32" placeholder="Optional text"></label>
 <label>Show search<input type="checkbox" id="showSearch"></label><button id="layoutJump">Search position &amp; shortcuts &#8594;</button>
+<label>Quick rendering (A)<input type="checkbox" id="quickRender"></label>
+<p>Press A to switch between original art and Dense ASCII on supported scenes. Double-click the wallpaper for Zen. Press Esc to return.</p>
 <p>Web searches use your browser’s default provider. Type <kbd>:</kbd> to find local themes.</p>
 <p><a href="https://github.com/kaf10n/Asciium/blob/main/PRIVACY.md" target="_blank" rel="noreferrer noopener">Privacy policy</a></p>
 <div class="row"><button id="export">Export settings</button><label class="file">Import settings<input id="import" type="file" accept=".json"></label></div>
-<p>Settings include favourites and added scenes. Local media stays on this device.</p>
-<button id="full">Toggle fullscreen</button>
+<p>Exports include shortcuts, favourites and saved themes. Personal media stays on this device.</p>
+<div class="row"><button id="full">Toggle fullscreen</button><button id="reset">Reset settings</button></div>
 <p>S Studio · : themes · Space pause · ← → scenes · / search · F fullscreen</p>
 </div>
 <div id="notice" role="status"></div>
-<div class="row status"><small id="saved">Saved locally</small><small id="fps"></small></div>
-<div class="row actions"><button id="reset">Reset settings</button><button id="done">Done</button></div>
-<p>Discover · ASCII Magic 1.1.0. Photos by Vincentiu Solomon and César Couto via Unsplash. Scenes 09–17 by Asciium.</p>
+<div class="row actions"><div class="status"><small id="saved">Saved locally</small><small id="fps"></small></div><button id="done">Done</button></div>
+<p id="credits">Discover · ASCII Magic 1.1.0. Photos by Vincentiu Solomon and César Couto via Unsplash. Scenes 09–17 by Asciium.</p>
 </dialog>
 </body></html>

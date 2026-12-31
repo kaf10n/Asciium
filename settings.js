@@ -1,12 +1,12 @@
 import {web} from './search.js';
 export const limits={speed:[25,200],brightness:[25,125],contrast:[50,150],density:[50,150]};
 const options={
-  clockStyle:["vesper","thorn","relic","matrix","swiss","dial","led"],
+  clockStyle:["matrix","swiss","led"],
   searchStyle:["studio","glass","terminal","compact"],
   placement:["upper","centre","lower"],
   framing:['auto','fit','fill'],look:['auto','original','ascii','dense','binary','dots','classic'],
   appearance:['dark','light','system'],palette:['native','mono','amber','ice','custom'],
-  rotation:['off','all','fav']
+  rotation:['off','all','fav','daily']
 };
 const object=x=>x!==null && typeof x==='object' && Object.getPrototypeOf(x)===Object.prototype;
 function requireValid(ok){if(!ok)throw Error('Invalid settings')}
@@ -31,6 +31,10 @@ export function validateSettings(data,defaults,names){
     // Keep the row when loading older nine-position layouts or backups.
     if(key==='placement' && /^(upper|centre|lower)-(left|right)$/.test(v)){
       out.placement=v.split('-')[0];
+      continue;
+    }
+    if(key==='clockStyle'&&['vesper','thorn','relic','dial'].includes(v)){
+      out.clockStyle='matrix';
       continue;
     }
     if(Object.hasOwn(options,key))requireValid(options[key].includes(v));
