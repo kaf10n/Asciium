@@ -9,22 +9,37 @@ const digits=[
 ];
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
-export function readout(now,twelve,seconds){
+export function readout(now,twelve,seconds,locale='en-GB'){
   const h=now.getHours();
   return {
     digits:pad(twelve?h%12||12:h)+':'+pad(now.getMinutes())+(seconds?':'+pad(now.getSeconds()):''),
     period:twelve?(h>=12?'PM':'AM'):'',
-    weekday:now.toLocaleDateString('en-GB',{weekday:'long'}),
-    date:now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})
+    weekday:now.toLocaleDateString(locale,{weekday:'long'}),
+    date:now.toLocaleDateString(locale,{day:'2-digit',month:'short',year:'numeric'})
   };
+}
+export function greetingFor(hour){
+  if(hour<5)return 'Good night';
+  if(hour<12)return 'Good morning';
+  if(hour<17)return 'Good afternoon';
+  return 'Good evening';
+}
+export function updateGreeting(s,now=new Date()){
+  const automatic=greetingFor(now.getHours());
+  const message=s.showClock&&s.showGreeting?(s.greeting.trim()||automatic):'';
+  const greet=$('greet'),field=$('greeting');
+  if(greet.textContent!==message)greet.textContent=message;
+  if(field.placeholder!==automatic)field.placeholder=automatic;
 }
 let last='',timer;
 export function clock(s){
   clearTimeout(timer);
-  if(document.hidden||!s.showClock)return;
+  if(document.hidden)return;
   const now=new Date(),interval=s.seconds?1000:60000;
+  updateGreeting(s,now);
+  if(!s.showClock)return;
   timer=setTimeout(()=>clock(s),interval-now.getTime()%interval+12);
-  const face=readout(now,s.twelve,s.seconds),key=s.clockStyle+JSON.stringify(face);
+  const face=readout(now,s.twelve,s.seconds,navigator.language),key=s.clockStyle+JSON.stringify(face);
   if(key===last)return;
   last=key;
   paintFace($('face'),s.clockStyle,face.digits);
@@ -142,18 +157,27 @@ export function matchThemes(text,items){
   return tiers.flat().slice(0,4);
 }
 
-export function connectSearch({items,choose,cover,clearCovers,display,web,destination}){
+export function connectSearch({refreshContrast,items,choose,cover,clearCovers,display,web,destination}){
   const input=$('query'),switcher=$('source'),menu=$('sources'),results=$('results'),bar=$('center');
-  let matches=[],active=-1;
+  const status=$('searchStatus');
+  let matches=[],active=-1,announcement;
+  function emptyStatus(empty){
+    clearTimeout(announcement);
+    if(!empty)status.textContent='';
+    else if(!status.textContent)announcement=setTimeout(()=>{status.textContent='No matching themes'},300);
+  }
   const isTheme=()=>input.value.trimStart().startsWith(':');
   const options=Array.from(menu.querySelectorAll('button'));
   function position(){
     const rect=bar.getBoundingClientRect();
-    const above=rect.top>innerHeight-rect.bottom;
+    const up=rect.top-document.querySelector('header').getBoundingClientRect().bottom;
+    const down=document.querySelector('footer').getBoundingClientRect().top-rect.bottom;
+    const above=up>down;
     bar.classList.toggle('above',above);
-    bar.style.setProperty('--room',Math.max(50,(above?rect.top:innerHeight-rect.bottom)-20)+'px');
+    bar.style.setProperty('--room',Math.max(48,Math.max(up,down)-16)+'px');
   }
-  function close(){
+  function close(keepStatus=false){
+    if(!keepStatus)emptyStatus(false);
     menu.hidden=results.hidden=true;
     switcher.setAttribute('aria-expanded','false');
     input.setAttribute('aria-expanded','false');
@@ -172,12 +196,14 @@ export function connectSearch({items,choose,cover,clearCovers,display,web,destin
     input.value='';refresh();input.blur();choose(id);
   }
   function suggest(){
-    close();position();
+    close(true);position();
     matches=matchThemes(input.value.trimStart().slice(1),items());
     results.hidden=false;
     input.setAttribute('aria-expanded','true');
+    emptyStatus(!matches.length);
     if(!matches.length){
       const empty=document.createElement('div');
+      empty.setAttribute('role','option');empty.setAttribute('aria-disabled','true');
       empty.className='empty';empty.textContent='No matching themes';
       results.append(empty);return;
     }
@@ -215,9 +241,9 @@ export function connectSearch({items,choose,cover,clearCovers,display,web,destin
   }
   // Keep the switcher in place between pointer down and click on the compact bar.
   switcher.onpointerdown=e=>{
-    if(document.activeElement===input&&bar.dataset.style==='compact')e.preventDefault();
+    if(bar.dataset.style==='compact'&&e.button===0)e.preventDefault();
   };
-  switcher.onclick=()=>menu.hidden?openMenu():close();
+  switcher.onclick=()=>{if(menu.hidden)openMenu();else{close();switcher.focus()}};
   switcher.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();openMenu()}};
   menu.onkeydown=e=>{
     if(e.key==='Escape'){e.preventDefault();close();switcher.focus();return}
@@ -274,7 +300,10 @@ export function connectSearch({items,choose,cover,clearCovers,display,web,destin
   document.addEventListener('focusin',e=>{
     if(!bar.contains(e.target)||(!menu.hidden&&!menu.contains(e.target)&&e.target!==switcher))close();
   });
-  addEventListener('resize',position);
+  addEventListener('resize',()=>{if(!menu.hidden||!results.hidden)position()});
+  bar.addEventListener('transitionend',e=>{
+    if(e.target===bar&&e.propertyName==='max-width')refreshContrast();
+  });
   addEventListener('pageshow',refresh);
   return {refresh,begin,close};
 }

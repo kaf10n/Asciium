@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="styles.css">
-<script type="module" src="app.js"></script>
 <link rel="stylesheet" href="layout.css">
+<script type="module" src="app.js"></script>
 </head>
 <body>
 <div id="home">
@@ -18,7 +18,7 @@
 <canvas id="ambient" width="48" height="27" aria-hidden="true" hidden></canvas>
 <header>
   <div id="clock">
-    <div id="greet"></div>
+    <div id="greet" dir="auto"></div>
     <div class="readout">
       <time id="time">
         <svg id="face" viewBox="0 0 126 34" fill="currentColor" aria-hidden="true"></svg>
@@ -58,6 +58,7 @@
     <button id="webSearch">Web search</button>
     <button id="findTheme">Find a theme <kbd>:</kbd></button>
   </div>
+  <div id="searchStatus" class="sr" role="status" aria-live="polite"></div>
   <div id="results" class="popover" role="listbox" aria-label="Matching themes" hidden></div>
 </main>
 <div id="links" role="navigation" aria-label="Shortcuts" hidden></div></div>
@@ -73,25 +74,27 @@
   </div>
 </footer>
 </div>
+<div id="zenHint" role="status"></div>
 <dialog id="studio" aria-label="Asciium Studio">
 <div class="row"><strong class="brand"><img width="30" height="30" src="icons/48.png" alt="">Asciium</strong><button id="close" title="Close (Esc)" aria-label="Close Studio">&#10005;</button></div>
-<nav><button data-tab="gallery">Library</button><button data-tab="discover">Discover</button><button data-tab="edit">Studio</button><button data-tab="prefs">Settings</button></nav>
-<div id="discover" hidden>
+<nav role="tablist" aria-label="Asciium"><button id="tab-gallery" data-tab="gallery" role="tab" aria-controls="gallery" aria-selected="true" tabindex="0">Library</button><button id="tab-discover" data-tab="discover" role="tab" aria-controls="discover" aria-selected="false" tabindex="-1">Discover</button><button id="tab-edit" data-tab="edit" role="tab" aria-controls="edit" aria-selected="false" tabindex="-1">Studio</button><button id="tab-prefs" data-tab="prefs" role="tab" aria-controls="prefs" aria-selected="false" tabindex="-1">Settings</button></nav>
+<div id="discover" role="tabpanel" aria-labelledby="tab-discover" hidden>
 <div class="row magicTitle"><strong id="shelf">Featured</strong><small id="count" aria-live="polite"></small></div>
 <div class="findArt"><input type="search" id="artSearch" aria-label="Search all themes" placeholder="Find a scene" autocomplete="off"><select id="group" aria-label="Collection"><option value="">All themes</option><option value="originals">Asciium Originals</option><option value="magic">ASCII Magic</option><option value="pinned">Pinned</option><option value="added">In library</option></select></div>
 <div class="row pager"><button id="prevArt" aria-label="Previous page">←</button><small id="pageNo"></small><button id="nextArt" aria-label="Next page">→</button></div>
 <div id="picked" hidden><div><strong id="pieceTitle"></strong><small id="pieceSource"></small></div><button id="pinArt" title="Pin to the front of Discover on this device">Pin</button><button id="dropArt" aria-label="Remove from library" title="Remove from library">−</button><button id="applyArt">Add &amp; apply</button></div>
 <div id="matches"></div>
-<p id="nothing" hidden>No results. Try another category or a shorter search.</p>
+<p id="nothing" hidden>No matching scenes. <button id="clearDiscover">Clear filters</button></p>
 <p>Choose a theme to preview it. Pin puts it first in Discover on this device.</p>
 </div>
-<div id="gallery">
+<div id="gallery" role="tabpanel" aria-labelledby="tab-gallery">
 <div class="row"><small>COLLECTION</small><button id="filter">☆ Favourites</button></div>
-<div id="categories" role="group" aria-label="Filter by style or topic"></div><div id="list"></div>
+<div id="categories" role="group" aria-label="Filter by style or topic"></div><div class="row" id="libraryInfo" hidden><small id="libraryCount" role="status"></small><button id="clearLibrary">Clear filters</button></div>
+<div id="list"></div>
 <label>On new tab<select id="rotation"><option value="off">Last scene</option><option value="all">Rotate all</option><option value="fav">Rotate favourites</option><option value="daily">Daily favourite</option></select></label>
 <p id="tip"></p>
 </div>
-<div id="edit" hidden>
+<div id="edit" role="tabpanel" aria-labelledby="tab-edit" hidden>
 <h1 id="current"></h1>
 <div class="layoutOptions">
  <div class="row"><span>Search position</span></div>
@@ -109,18 +112,20 @@
   <p id="linkInfo" role="status"></p>
  </div>
 </div>
+<div class="sceneOptions">
 <label>Rendering<select id="look"><option value="auto">Auto (recommended)</option><option value="original">Original</option><option value="ascii">ASCII</option><option hidden value="classic">Classic ASCII (0.6)</option><option value="dense">Dense ASCII</option><option value="binary">Binary</option><option value="dots">Halftone</option></select></label>
-<p id="recommendation"></p>
 <label>Framing<select id="framing"><option value="auto">Auto</option><option value="fit">Fit whole scene</option><option value="fill">Fill screen</option></select></label>
 <label>Palette<select id="palette"><option value="native">Original</option><option value="mono">Silver</option><option value="amber">Amber</option><option value="ice">Ice</option><option value="custom">Custom</option></select></label>
 <label id="tint">Ink<input type="color" id="ink"></label>
+</div>
 <div id="sliders"></div>
+<button id="resetAdjustments">Reset adjustments</button>
 <section><strong>Personal scene</strong>
 <p>Convert a local photo or muted video to ASCII. Up to 20 MB. One saved slot.</p>
 <label class="file">Choose image or video<input id="media" type="file" accept="image/png,image/webp,image/jpeg,video/mp4,video/webm"></label>
 <button id="remove">Remove local scene</button></section>
 </div>
-<div id="prefs" hidden>
+<div id="prefs" role="tabpanel" aria-labelledby="tab-prefs" hidden>
 <div id="homeOptions">
 <fieldset id="clockOptions"><legend>Clock</legend><div><label><input type="radio" name="clockStyle" value="matrix"><span>Matrix</span></label><label><input type="radio" name="clockStyle" value="led"><span>LED</span></label><label><input type="radio" name="clockStyle" value="swiss"><span>Swiss</span></label></div></fieldset>
 <fieldset><legend>Search bar</legend><div><label><input type="radio" name="searchStyle" value="studio"><span>Studio</span></label><label><input type="radio" name="searchStyle" value="glass"><span>Glass</span></label><label><input type="radio" name="searchStyle" value="terminal"><span>Terminal</span></label><label><input type="radio" name="searchStyle" value="compact"><span>Compact</span></label></div></fieldset>
@@ -130,19 +135,39 @@
 <label>Show clock<input type="checkbox" id="showClock"></label>
 <label>Seconds<input type="checkbox" id="seconds"></label>
 <label>12-hour clock<input type="checkbox" id="twelve"></label>
-<label>Greeting<input id="greeting" maxlength="32" placeholder="Optional text"></label>
+<div class="greetingRow">
+ <label for="showGreeting">Greeting</label>
+ <input id="greeting" type="text" maxlength="32" placeholder="Automatic" aria-label="Custom greeting" autocomplete="off" dir="auto">
+ <input id="showGreeting" type="checkbox" aria-label="Show greeting">
+</div>
 <label>Show search<input type="checkbox" id="showSearch"></label><button id="layoutJump">Search position &amp; shortcuts &#8594;</button>
 <label>Quick rendering (A)<input type="checkbox" id="quickRender"></label>
-<p>Press A to switch between original art and Dense ASCII on supported scenes. Double-click the wallpaper for Zen. Press Esc to return.</p>
+<details id="keys"><summary>Keyboard shortcuts</summary>
+<dl>
+<div><dt><kbd>/</kbd></dt><dd>Focus search</dd></div>
+<div><dt><kbd>:</kbd></dt><dd>Find a theme</dd></div>
+<div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next scene</dd></div>
+<div><dt><kbd>Space</kbd></dt><dd>Pause or play</dd></div>
+<div id="quickKey" hidden><dt><kbd>A</kbd></dt><dd>Original / Dense ASCII on supported scenes</dd></div>
+<div><dt><kbd>S</kbd></dt><dd>Open Studio</dd></div>
+<div><dt><kbd>F</kbd></dt><dd>Toggle fullscreen</dd></div>
+<div><dt><kbd>Esc</kbd></dt><dd>Clear search, close a panel or exit Zen</dd></div>
+</dl>
+<p>Double-click the wallpaper to toggle Zen. When a tab has focus, use ← and → to switch tabs, or Home and End to jump to the first or last.</p>
+</details>
 <p>Web searches use your browser’s default provider. Type <kbd>:</kbd> to find local themes.</p>
 <p><a href="https://github.com/kaf10n/Asciium/blob/main/PRIVACY.md" target="_blank" rel="noreferrer noopener">Privacy policy</a></p>
 <div class="row"><button id="export">Export settings</button><label class="file">Import settings<input id="import" type="file" accept=".json"></label></div>
 <p>Exports include shortcuts, favourites and saved themes. Personal media stays on this device.</p>
 <div class="row"><button id="full">Toggle fullscreen</button><button id="reset">Reset settings</button></div>
-<p>S Studio · : themes · Space pause · ← → scenes · / search · F fullscreen</p>
+
 </div>
-<div id="notice" role="status"></div>
-<div class="row actions"><div class="status"><small id="saved">Saved locally</small><small id="fps"></small></div><button id="done">Done</button></div>
-<p id="credits">Discover · ASCII Magic 1.1.0. Photos by Vincentiu Solomon and César Couto via Unsplash. Scenes 09–17 by Asciium.</p>
+<dialog id="decision" aria-labelledby="question">
+ <div id="question"></div>
+ <form method="dialog"><button value="cancel" autofocus>Cancel</button><button value="yes" id="accept"></button></form>
+</dialog>
+<div class="actions">
+<div id="noticeBar" hidden><span id="notice" role="status"></span><button id="dismiss" aria-label="Dismiss notice">×</button></div>
+<div class="row"><div class="status"><small id="saved">Saved locally</small><small id="fps"></small></div><button id="done">Done</button></div></div>
 </dialog>
 </body></html>

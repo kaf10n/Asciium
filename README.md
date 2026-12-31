@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install RC4</a> &nbsp; · &nbsp;
+  <a href="#install">Install RC5</a> &nbsp; · &nbsp;
   <a href="#discover">Discover</a> &nbsp; · &nbsp;
   <a href="#studio">Studio</a> &nbsp; · &nbsp;
   <a href="#keyboard">Keyboard</a>
@@ -27,7 +27,7 @@
 
 ## Install
 
-**1.0.0-rc.4** (package version 0.9.13) runs locally on desktop. No account or build step required.
+**1.0.0-rc.5** (package version 0.9.14) runs locally on desktop. No account or build step required.
 
 1. [Download the ZIP](https://github.com/kaf10n/Asciium/archive/refs/heads/main.zip) and extract it somewhere you’ll keep it.
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
@@ -35,6 +35,12 @@
 4. Select the extracted folder that contains `manifest.json`. Open a new tab and keep the change if prompted.
 
 To update, replace the files in that same folder and click **Reload** on Asciium’s extension card. Disable the extension to restore your previous new tab.
+
+## What’s new in RC5
+
+- The clock greets you by time of day. In **Settings**, type your own greeting, clear the field to restore the automatic message, or switch it off.
+- Studio supports arrow-key tab navigation and individual slider resets. You can reorder shortcuts and reset adjustments without losing your layout.
+- Discover keeps your filters when you pin a scene. Compact search and the Swiss clock have improved alignment on smaller screens.
 
 ## New tab
 
@@ -130,6 +136,8 @@ node tests/catalog.mjs
 node tests/discover.mjs
 node tests/search.mjs
 node tests/home.mjs
+node tests/greeting.mjs
+node tests/ui.mjs
 node tests/styles.mjs
 node tests/clock.mjs
 node tests/daily.mjs

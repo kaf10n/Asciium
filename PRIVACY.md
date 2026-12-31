@@ -1,6 +1,6 @@
 # Asciium privacy policy
 
-Applies to Asciium 1.0.0-rc.4 (package 0.9.13) for Chrome and Edge.
+Applies to Asciium 1.0.0-rc.5 (package 0.9.14) for Chrome and Edge.
 
 Asciium replaces your new tab page. It has no account system, analytics, advertising, developer-operated server or tracking cookies. The developer does not collect, sell or share your personal information. Artwork and rendering code ship with the extension.
 
@@ -8,7 +8,6 @@ Asciium replaces your new tab page. It has no account system, analytics, adverti
 
 - Preferences, greetings, favourite and pinned themes, library choices, and optional shortcut names and addresses are stored in local storage in your browser profile.
 - If you import an image or video, the original file, including any audio, is stored in IndexedDB in that profile. Playback is muted. Only one personal scene is kept.
-- The clock and search bar adjust to the brightness of your artwork locally. Brightness samples are never saved or transmitted.
 - Theme searches beginning with a colon run locally. Asciium does not keep a log of searches or visited pages.
 
 Use **Reset settings** to clear preferences and shortcuts. Use **Remove local scene** separately to delete stored media. Close other Asciium tabs when clearing data so an old tab cannot save its previous settings. Settings exports are files you control and can include your greeting and shortcut URLs. They exclude media. Delete exported files separately.

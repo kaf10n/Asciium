@@ -73,7 +73,17 @@ export function resize(s=previous){
   document.body.classList.toggle('framed',fit);
 }
 // Downsample just the two UI regions together. No continuous readback loop.
-let probe,nextSample=0;
+let probe,nextSample=0,contrastFrame=0;
+// Layout can settle after the paint, especially with a paused scene and an upper dock.
+export function refreshContrast(){
+  if(contrastFrame||document.hidden)return;
+  contrastFrame=requestAnimationFrame(()=>{
+    contrastFrame=0;
+    if(!previous||document.hidden)return;
+    nextSample=0;
+    adaptContrast(previous);
+  });
+}
 function adaptContrast(s){
   const now=performance.now();
   if(now<nextSample||(!s.showClock&&!s.showSearch))return;
@@ -156,6 +166,8 @@ export function run(s,meter){
     return;
   }
   if(s.scene<18)extra=null;
+  // Every run (including placement, visibility and playback changes) samples its first frame.
+  if(contrastFrame){cancelAnimationFrame(contrastFrame);contrastFrame=0}
   nextSample=0;
   resize(s);
   if(active!==s.scene){
