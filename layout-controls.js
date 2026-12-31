@@ -74,7 +74,6 @@ export function layoutControls(get,save){
     const s=get(),key=JSON.stringify(s.shortcuts);
     for(const input of radios)input.checked=input.value===s.placement;
     dock.dataset.place=s.placement;
-    $('positionName').textContent=s.placement.replace('-',' ').replace(/^(upper|lower)$/,'$1 centre');
     $('studioSearch').checked=s.showSearch;
     $('manage').hidden=!s.showShortcuts;
     links.hidden=!s.showShortcuts||!s.shortcuts.length;

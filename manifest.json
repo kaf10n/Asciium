@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "version_name": "0.9.8 preview",
+  "version_name": "0.9.9 preview",
   "name": "Asciium",
-  "version": "0.9.8",
+  "version": "0.9.9",
   "description": "A world made of characters. Animated ASCII scenes, search and Asciium Studio.",
   "chrome_url_overrides": {
     "newtab": "index.html"

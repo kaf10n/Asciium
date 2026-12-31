@@ -3,7 +3,7 @@ export const limits={speed:[25,200],brightness:[25,125],contrast:[50,150],densit
 const options={
   clockStyle:["vesper","thorn","relic","matrix","swiss","dial","led"],
   searchStyle:["studio","glass","terminal","compact"],
-  placement:["upper-left","upper","upper-right","centre-left","centre","centre-right","lower-left","lower","lower-right"],
+  placement:["upper","centre","lower"],
   framing:['auto','fit','fill'],look:['auto','original','ascii','dense','binary','dots','classic'],
   appearance:['dark','light','system'],palette:['native','mono','amber','ice','custom'],
   engine:['Google','DuckDuckGo','Bing'],rotation:['off','all','fav']
@@ -23,6 +23,11 @@ export function validateSettings(data,defaults,names){
   const validId=n=>Number.isInteger(n)&&n>=0&&n<names.length&&!!names[n];
   for(const [key,v] of Object.entries(data)){
     requireValid(Object.hasOwn(defaults,key)&&typeof v===typeof defaults[key]);
+    // Keep the row when loading older nine-position layouts or backups.
+    if(key==='placement' && /^(upper|centre|lower)-(left|right)$/.test(v)){
+      out.placement=v.split('-')[0];
+      continue;
+    }
     if(Object.hasOwn(options,key))requireValid(options[key].includes(v));
     if(Object.hasOwn(limits,key)){
       const [min,max]=limits[key];

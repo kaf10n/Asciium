@@ -22,7 +22,7 @@
 
 ## Install
 
-**v0.9.8 preview** runs locally on desktop. No account or build step required.
+**v0.9.9 preview** runs locally on desktop. No account or build step required.
 
 1. [Download the ZIP](https://github.com/kaf10n/Asciium/archive/refs/heads/main.zip) and extract it somewhere you’ll keep it.
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
@@ -33,7 +33,7 @@ To update, replace the files in that same folder and click **Reload** on Asciium
 
 ## New tab
 
-Open the grid and choose **Settings**. New installs pair the Vesper clock with the Studio search bar. Try Thorn for Gothic lettering or Relic for pixel numerals. Matrix, Swiss, Dial and LED remain available, along with the Glass, Terminal and Compact search bars. Press **S** and pick a spot on the nine-position grid in Studio. The preview shows the new layout immediately. **Show shortcuts** lets you add up to six named web links under the bar. You can hide search and shortcuts independently. Hiding shortcuts keeps them saved. Exported settings include shortcut URLs. Compact expands when focused. Changes save locally, including your choices in a settings export.
+Open the grid and choose **Settings**. New installs pair the Vesper clock with the Studio search bar. Try Thorn for Gothic lettering or Relic for pixel numerals. Matrix, Swiss, Dial and LED remain available, along with the Glass, Terminal and Compact search bars. Press **S** and choose **Top**, **Middle** or **Bottom** in Studio. The bar stays horizontally centred. The preview shows the new layout immediately. **Show shortcuts** lets you add up to six named web links under the bar. You can hide search and shortcuts independently. Hiding shortcuts keeps them saved. Exported settings include shortcut URLs. Compact expands when focused. Changes save locally, including your choices in a settings export.
 
 ![Vesper, Thorn and Relic paired with the Studio search bar](docs/preview/clocks.png)
 
