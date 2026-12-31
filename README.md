@@ -1,24 +1,29 @@
 <p align="center">
-  <img src="icons/128.png" width="64" height="64" alt="">
-</p>
-
-<h1 align="center">Asciium</h1>
-
-<p align="center">
-  <strong>A world made of characters.</strong><br>
-  Animated ASCII and pixel art for your new tab in Chrome and Edge.
+  <img src="docs/preview/asciium.png" width="100%" alt="Asciium — A world made of characters. Rings of Iona rendered in ASCII.">
 </p>
 
 <p align="center">
-  <a href="#install">Install the preview</a> &nbsp; · &nbsp;
+  Animated ASCII and pixel art for every new tab in Chrome and Edge.<br>
+  <strong>725 offline scenes</strong> · No account · No analytics
+</p>
+
+<p align="center">
+  <a href="#install">Install RC4</a> &nbsp; · &nbsp;
   <a href="#discover">Discover</a> &nbsp; · &nbsp;
   <a href="#studio">Studio</a> &nbsp; · &nbsp;
   <a href="#keyboard">Keyboard</a>
 </p>
 
-![The Ashen Watch in Asciium. A knight stands across the valley from a moonlit castle as birds and embers drift past.](docs/preview/ashen-watch.gif)
+| Rings of Iona · Dense ASCII | The Ashen Watch · Pixel art |
+| :---: | :---: |
+| [![A ringed planet behind the Matrix clock and Terminal search bar](docs/preview/rings-of-iona.png)](docs/preview/rings-of-iona.png) | [![A knight facing a moonlit castle behind the Swiss clock and Studio search bar](docs/preview/ashen-watch.png)](docs/preview/ashen-watch.png) |
 
-<p align="center"><em>The Ashen Watch</em> &nbsp; · &nbsp; Asciium Original &nbsp; · &nbsp; Pixel art</p>
+<details>
+<summary>See The Ashen Watch in motion</summary>
+
+![Birds and embers drift across the valley between the knight and the castle.](docs/preview/ashen-watch.gif)
+
+</details>
 
 ## Install
 
@@ -33,14 +38,22 @@ To update, replace the files in that same folder and click **Reload** on Asciium
 
 ## New tab
 
-Open the grid and choose **Settings**. New installs pair Matrix with the Studio search bar. Preview Matrix, LED and Swiss in Settings. Retired clocks fall back to Matrix on upgrade. Press **S** and choose **Top**, **Middle** or **Bottom** in Studio. The bar stays horizontally centred. The preview shows the new layout immediately. **Show shortcuts** lets you add up to six named web links under the bar. You can hide search and shortcuts independently. Hiding shortcuts keeps them saved. Exported settings include shortcut URLs. Compact expands when focused. Changes save locally, including your choices in a settings export.
+Open the grid and choose **Settings** to preview Matrix, LED and Swiss. New installs pair Matrix with the Studio search bar. Retired clock styles switch to Matrix on upgrade.
 
 ![Matrix, LED and Swiss clock previews](docs/preview/clocks.png)
 
+Press **S** to open Studio. Choose **Top**, **Middle** or **Bottom** to move the search bar and see the layout change immediately. Compact expands when focused. Turn on **Show shortcuts** to add up to six links. You can hide search and shortcuts separately without losing your links.
 
 Press **/** to search or open a web address. The orange magnifier switches between web search and local themes. Web searches use your browser’s default provider. Older provider choices are ignored when you upgrade.
 
 Type **:moon** to find a wallpaper locally. Use **↑** and **↓** to move through up to four matches and **Enter** to apply one. This adds it to your Library if needed. For the full list, open Discover.
+
+<details>
+<summary>See local theme search over Train at Dusk</summary>
+
+![Searching for :moon shows four local theme suggestions.](docs/preview/theme-search.png)
+
+</details>
 
 Click the scene title to open Library. Hover over the scene title or focus it with Tab to reveal the playback controls. Use these controls to change scenes, pause or resume animation, and toggle fullscreen. Settings can hide the clock or search bar, switch to 12-hour time or show seconds.
 
@@ -54,7 +67,9 @@ Enable **Settings → Quick rendering (A)** to switch between original artwork a
 
 Start with the **17 scenes** in Library or open the grid in the top-right corner and choose **Discover**. The full collection includes **9 Asciium originals** and **716 pieces from [ASCII Magic](https://github.com/kailashsr38/ascii-magic-art)**. All 725 work offline.
 
-![Last Light, a lighthouse at sunset, beside the Discover panel with eight featured scenes.](docs/preview/discover.png)
+| Discover | Studio |
+| :---: | :---: |
+| [![Featured scenes beside Moonlit Sea](docs/preview/discover.png)](docs/preview/discover.png) | [![Studio controls beside Willowmere with the LED clock](docs/preview/studio.png)](docs/preview/studio.png) |
 
 - **Preview** a scene by hovering over its thumbnail. In Discover, select it and choose **Apply** or **Add & apply** to keep it.
 - **Pin** brings a scene to the front of Discover on this device.
