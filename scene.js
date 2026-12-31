@@ -23,7 +23,7 @@ const scenes=[art0,art1,art2,art3,art4,art5,art6,art7];
 export const names=[...scenes.map(s=>s.meta.name),'Signal Tide','Personal','Last Light',...nocturnes.map(a=>a[0])];
 for(const e of catalogue)if(e.id>=18)names[e.id]=e.name;
 let extra=null,revision=0;
-const live={};
+const live={live:true};
 let active=-1, timer, time=0, last, frames, start;
 
 // Original extra scene. A series of depth-scaled interference waves.
@@ -58,6 +58,7 @@ export function resize(s=previous){
   if(key===layoutKey)return;
   layoutKey=key;
   const {w:width,h:height,rw,rh,fit}=layout(w,h,devicePixelRatio,s,meta);
+  live.plate=null;
   if(canvas.width!==rw)canvas.width=rw;
   if(canvas.height!==rh)canvas.height=rh;
   canvas.style.width=width+'px';canvas.style.height=height+'px';
@@ -79,9 +80,11 @@ export function paintScene(ctx,s,time,state,extra,atlas){
   const canvas=ctx.canvas;
   if(state.id!==s.scene){state.id=s.scene;state.detail=0;state.make=null}
   const w=canvas.width,h=canvas.height;
+  if(s.scene>=11&&s.scene<18&&s.look!=="classic")return drawPlate(ctx,s.scene-11,time,s,colour(s),nocturnes[s.scene-11][2]/160,state);
+  state.plate=null;
   ctx.fillStyle='#090c13';ctx.fillRect(0,0,w,h);
   if(s.scene>=18)return drawMagic(ctx,extra,time,s,colour(s),atlas);
-  if(s.scene>=11&&s.look!=="classic")return drawPlate(ctx,s.scene-11,time,s,colour(s),nocturnes[s.scene-11][2]/160);
+
   if(s.scene>=11)return drawNocturne(ctx,s.scene-11,time,s,colour(s));
   if(s.scene===10)return drawCoast(ctx,time,s,colour(s));
   if(s.scene===8)return tide(ctx,time,s);
@@ -104,6 +107,10 @@ export function paintScene(ctx,s,time,state,extra,atlas){
   look.density=(look.density||1.31)*s.density/100;
   paint(ctx,frame,pal,{...look,mode,noStamp:true,cw,ch,x:0,y:0,atlas,dpr:1});
 }
+canvas.addEventListener('contextrestored',()=>{
+  live.plate=null;
+  if(previous&&!document.hidden)draw(previous);
+});
 export function run(s,meter){
   clearTimeout(timer);
   const token=++revision;

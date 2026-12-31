@@ -1,3 +1,4 @@
+import {searchDefault} from './search.js';
 import {drawInscription} from './inscription.js';
 // Matrix digits use five-bit scanlines. All clock faces are local.
 const digits=[
@@ -116,7 +117,7 @@ export function matchThemes(text,items){
   return tiers.flat().slice(0,4);
 }
 
-export function connectSearch({getEngine,setEngine,items,choose,cover,clearCovers,display,web,destination}){
+export function connectSearch({items,choose,cover,clearCovers,display,web,destination}){
   const input=$('query'),switcher=$('source'),menu=$('sources'),results=$('results'),bar=$('center');
   let matches=[],active=-1;
   const isTheme=()=>input.value.trimStart().startsWith(':');
@@ -169,24 +170,23 @@ export function connectSearch({getEngine,setEngine,items,choose,cover,clearCover
   }
   function refresh(){
     input.setCustomValidity('');
-    const q=input.value.trim(),theme=isTheme(),engine=getEngine();
-    input.placeholder='Search '+engine+' or type a URL';
+    const q=input.value.trim(),theme=isTheme();
+    input.placeholder='Search or type a URL';
     input.setAttribute('aria-label',theme?'Find a theme':input.placeholder);
-    const sourceTitle='Search options · '+engine;
-    switcher.title=sourceTitle;switcher.setAttribute('aria-label',sourceTitle);
-    options.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.engine===engine)));
+    options[0].setAttribute('aria-pressed',String(!theme));
+    options[1].setAttribute('aria-pressed',String(theme));
     $('clear').hidden=!input.value;
     $('keyHint').hidden=!!input.value;
     $('send').disabled=!q;
     bar.classList.toggle('finding',theme);
-    const action=theme?'Apply theme':web(q)?'Open address':'Search with '+engine;
+    const action=theme?'Apply theme':web(q)?'Open address':'Search with your browser default';
     $('send').title=action;$('send').setAttribute('aria-label',action);
     if(theme&&document.activeElement===input)suggest();else close();
   }
   function openMenu(){
     close();position();menu.hidden=false;
     switcher.setAttribute('aria-expanded','true');
-    options.find(el=>el.dataset.engine===getEngine()).focus();
+    options[isTheme()?1:0].focus();
   }
   // Keep the switcher in place between pointer down and click on the compact bar.
   switcher.onpointerdown=e=>{
@@ -204,9 +204,9 @@ export function connectSearch({getEngine,setEngine,items,choose,cover,clearCover
   }
   options.forEach(el=>el.onclick=()=>{
     close();
-    if(!el.dataset.engine){begin();return}
+    if(el.id==='findTheme'){begin();return}
     if(isTheme())input.value='';
-    setEngine(el.dataset.engine);input.focus();refresh();
+    input.focus();refresh();
   });
   $('search').onclick=e=>{if(e.target===$('search'))input.focus()};
   input.oninput=refresh;
@@ -229,8 +229,17 @@ export function connectSearch({getEngine,setEngine,items,choose,cover,clearCover
       else input.focus();
       return;
     }
-    const target=destination(input.value,getEngine());
-    if(target)return location.assign(target);
+    const target=destination(input.value);
+    if(typeof target==='string')return location.assign(target);
+    if(target){
+      const submitted=input.value;
+      searchDefault(target).catch(()=>{
+        if(input.value!==submitted)return;
+        input.setCustomValidity('Browser search unavailable. Use the address bar or try again.');
+        input.reportValidity();
+      });
+      return;
+    }
     if(input.value.trim()){
       input.setCustomValidity('Nothing was sent. Enter a single web address without login details, or remove links from your search.');
       input.reportValidity();

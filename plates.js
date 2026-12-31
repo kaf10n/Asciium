@@ -278,13 +278,42 @@ function surface(ctx){
 }
 const tones=[0,.16,.29,.44,.59,.73,.89,1,.42,.63,.87,1];
 const ramps={ascii:' .:+xZ#%WM@',dense:' .:+xX8%W@@',binary:' 0011010101',dots:' ...:ooOO@@'};
-export function drawPlate(ctx,id,t,s,ink,focus){
+// The live canvas retains its last frame. Compare the small source raster
+// and redraw only changed tiles plus a margin for glyphs crossing cell edges.
+// Thumbnails and first frames always use the complete painting path.
+function dirtyTiles(ctx,pixels,previous,cols,lines,dx,dy,scale,ox,oy){
+ const across=Math.ceil(cols/12),down=Math.ceil(lines/8);
+ const dirty=new Uint8Array(across*down);
+ for(let n=0;n<pixels.length;n++){
+  if(pixels[n]===previous[n])continue;
+  const x=(n%W)/dx,y=floor(n/W)/dy;
+  for(let j=max(0,floor((y-2)/8));j<=min(down-1,floor((y+2)/8));j++)
+   for(let i=max(0,floor((x-3)/12));i<=min(across-1,floor((x+3)/12));i++)dirty[j*across+i]=1;
+ }
+ if(!dirty.includes(1))return false;
+ if(!dirty.includes(0))return null;
+ const paint=new Uint8Array(dirty.length);
+ const clip=new Path2D();
+ for(let j=0;j<down;j++)for(let i=0;i<across;i++){
+  if(!dirty[j*across+i])continue;
+  const left=i;
+  while(i+1<across&&dirty[j*across+i+1])i++;
+  const x=round(ox+left*12*dx*scale),y=round(oy+j*8*dy*scale);
+  clip.rect(x,y,round(ox+(i+1)*12*dx*scale)-x,round(oy+(j+1)*8*dy*scale)-y);
+  for(let row=max(0,j-1);row<=min(down-1,j+1);row++)
+   paint.fill(1,row*across+max(0,left-1),row*across+min(across,i+2));
+ }
+ ctx.clip(clip);
+ return {paint,across};
+}
+export function drawPlate(ctx,id,t,s,ink,focus,state){
  const pixels=landscape(id,t),w=ctx.canvas.width,h=ctx.canvas.height;
  const scale=max(w/W,h/H),ox=(w-W*scale)*focus,oy=(h-H*scale)/2;
  const rgb=ink.slice(1).match(/../g).map(v=>parseInt(v,16));
  const pal=s.palette==='native'?palettes[id]:tones.map(v=>'#'+rgb.map(k=>round(k*v).toString(16).padStart(2,'0')).join(''));
  ctx.save();
  if(s.look==='original'){
+  if(state)state.plate=null;
   const {canvas,g,image}=surface(ctx);
   const lut=pal.map(c=>parseInt(c.slice(1),16));
   for(let i=0;i<pixels.length;i++){
@@ -296,6 +325,16 @@ export function drawPlate(ctx,id,t,s,ink,focus){
  }
  const cols=round(min(320,max(100,(s.look==='dense'?280:212)*s.density/100)));
  const dx=W/cols,lines=round(H/(dx*1.77)),dy=H/lines;
+ let tiles=null;
+ if(state?.live){
+  const key=[id,w,h,cols,s.look,s.palette,ink,focus].join('/');
+  const last=state.plate;
+  state.plate={key,pixels};
+  if(last?.key===key&&min(w,h)>=320){
+   tiles=dirtyTiles(ctx,pixels,last.pixels,cols,lines,dx,dy,scale,ox,oy);
+   if(tiles===false){ctx.restore();return}
+  }
+ }
  const ramp=ramps[s.look]||ramps.ascii;
  const bright=pal.map(c=>'rgb('+c.slice(1).match(/../g).map(k=>min(255,round(parseInt(k,16)*1.44+21))).join(',')+')');
  ctx.fillStyle=pal[0];ctx.fillRect(0,0,w,h);
@@ -303,6 +342,7 @@ export function drawPlate(ctx,id,t,s,ink,focus){
  // Preserve thin highlights and sample the direction of edges in each cell.
  const lum=(x,y)=>tones[pixels[min(H-1,max(0,y))*W+min(W-1,max(0,x))]];
  for(let j=0;j<lines;j++)for(let i=0;i<cols;i++){
+  if(tiles&&!tiles.paint[floor(j/8)*tiles.across+floor(i/12)]){i+=11-i%12;continue}
   const x=floor(i*dx),y=floor(j*dy),u=ox+(i+.5)*dx*scale,v=oy+(j+.5)*dy*scale;
   if(u<-20||u>w+20||v<-20||v>h+20)continue;
   let sum=0,n=0,best=0;

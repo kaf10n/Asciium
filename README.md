@@ -22,7 +22,7 @@
 
 ## Install
 
-**v0.9.9 preview** runs locally on desktop. No account or build step required.
+**1.0.0-rc.1** (package version 0.9.10) runs locally on desktop. No account or build step required.
 
 1. [Download the ZIP](https://github.com/kaf10n/Asciium/archive/refs/heads/main.zip) and extract it somewhere you’ll keep it.
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
@@ -39,7 +39,7 @@ Open the grid and choose **Settings**. New installs pair the Vesper clock with t
 
 ![Four examples of clock and search bar combinations](docs/preview/styles.png)
 
-Press **/** to search or open a web address. Click the orange magnifier to switch between Google, DuckDuckGo and Bing. The choice is saved in Settings.
+Press **/** to search or open a web address. The orange magnifier switches between web search and local themes. Web searches use your browser’s default provider. Older provider choices are ignored when you upgrade.
 
 Type **:moon** to find a wallpaper locally. Use **↑** and **↓** to move through up to four matches and **Enter** to apply one. This adds it to your Library if needed. For the full list, open Discover.
 
@@ -75,7 +75,7 @@ Click the page first if your browser’s address bar has focus.
 
 | Key | Action |
 | --- | --- |
-| <kbd>/</kbd> | Focus search. Enter a URL or search with Google, DuckDuckGo or Bing. |
+| <kbd>/</kbd> | Focus search. Enter a URL or use your browser’s default search. |
 | <kbd>:</kbd> | Find a theme offline. Use the arrow keys and Enter to apply it. |
 | <kbd>Esc</kbd> | Clear the search field. Press again to leave it. |
 | <kbd>←</kbd> <kbd>→</kbd> | Move through your Library |
@@ -85,9 +85,9 @@ Click the page first if your browser’s address bar has focus.
 
 ## Privacy and security
 
-Asciium requests no extension or host permissions. It blocks web addresses with embedded login details instead of submitting them as searches. Keep passwords, tokens and private links out of the search box. See [SECURITY.md](SECURITY.md) for reporting and limits.
+Asciium requests only the **search** permission to submit searches via the browser. It requests no host access. See the [privacy policy](PRIVACY.md). It blocks web addresses with embedded login details instead of submitting them as searches. Keep passwords, tokens and private links out of the search box. See [SECURITY.md](SECURITY.md) for reporting and limits.
 
-Submit links on their own. Searches with embedded HTTP or HTTPS links are blocked to avoid sharing private URLs. Search terms go to the selected provider when you submit. Asciium has no analytics and loads its artwork locally. Dashboards and charts show sample data.
+Submit links on their own. Searches with embedded HTTP or HTTPS links are blocked to avoid sharing private URLs. Search terms go to the browser’s default provider when you submit. Asciium has no analytics and loads its artwork locally. Dashboards and charts show sample data.
 
 **Settings → Export settings** saves your preferences, pins, favourites and added scenes as JSON. Personal media stays in the browser. Asciium stores one original file, including any audio track, in IndexedDB. Use **Remove local scene** to delete it.
 
@@ -111,11 +111,16 @@ node tests/search.mjs
 node tests/home.mjs
 node tests/styles.mjs
 node tests/inscription.mjs
+node tests/layout.mjs
 node tests/security.mjs
 node tests/media.mjs
 ```
 
 </details>
+
+### Build a store ZIP
+
+Run `python tests/package.py` from the repository root with Python 3. The archive contains runtime files, artwork, attribution and privacy information. It excludes development files and preview images.
 
 ## Credits
 

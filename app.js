@@ -13,7 +13,7 @@ const studio=$('#studio'), key='asciium.v1',system=matchMedia('(prefers-color-sc
 const defaults={scene:starter,pins:[],added:[],framing:'auto',look:'auto',styles:{},speed:100,brightness:100,contrast:100,density:100,
   appearance:'dark',palette:'native',ink:'#ffa06b',showClock:true,showSearch:true,
   clockStyle:'vesper',searchStyle:'studio',placement:'lower',showShortcuts:false,shortcuts:[],
-  seconds:false,twelve:false,greeting:'',engine:'Google',rotation:'off',favs:[],
+  seconds:false,twelve:false,greeting:'',rotation:'off',favs:[],
   paused:matchMedia('(prefers-reduced-motion: reduce)').matches};
 for(const [id,[min,max]] of Object.entries(limits)){
   const label=document.createElement('label'),out=document.createElement('output');
@@ -124,7 +124,9 @@ function apply(){
   $('#tint').hidden=s.palette!=='custom';
   studio.classList.toggle('light',s.appearance==='light'||s.appearance==='system'&&system.matches);
   document.body.classList.toggle('coast',s.scene===10);
-  clock(s);list();render();
+  clock(s);
+  if(studio.open && !$('#gallery').hidden)list();
+  render();
 }
 function save(){
   try{localStorage.setItem(key,JSON.stringify(s));$('#saved').textContent='Saved locally'}
@@ -219,6 +221,7 @@ $('#dropArt').onclick=()=>{
 
 function tab(id){
   search.close();
+  if(id==='gallery')list();
   if(id==='discover')discover();
   peek(-1);
   for(const b of document.querySelectorAll('[data-tab]')){
@@ -261,7 +264,6 @@ const layout=layoutControls(()=>s,save);
 $('#layoutJump').onclick=()=>tab('edit');
 const search=connectSearch({
   web,destination,display,cover,clearCovers,
-  getEngine:()=>s.engine,setEngine:engine=>{s.engine=engine;save()},
   items:()=>ranked(sorted.map(e=>e.id),s.pins).map(id=>byId.get(id)),
   choose:id=>{
     if(!inCollection(id))s.added.unshift(id);
@@ -309,7 +311,11 @@ $('#remove').onclick=async()=>{
   personal.clear();s.favs=s.favs.filter(i=>i!==9);if(s.scene===9)s.scene=starter;save();notice('Personal scene removed.');
 };
 system.onchange=apply;
-addEventListener('resize',()=>{resize();render()});
+let resizeFrame;
+addEventListener('resize',()=>{
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame=requestAnimationFrame(()=>render(preview<0?s.scene:preview));
+});
 document.onvisibilitychange=()=>{clock(s);render()};
 resize();
 async function start(){
@@ -317,6 +323,6 @@ async function start(){
   try{const file=await store('get');if(file)await personal.load(file)}catch{}
   if(s.scene===9&&!personal.ready)s.scene=starter;
   if(s.rotation==='all'||s.rotation==='fav'&&s.favs.some(i=>available().includes(i)))step(1,s.rotation==='fav');
-  else if(personal.ready||!listKey)apply();
+  else if(personal.ready||document.body.dataset.scene===undefined)apply();
 }
 start();
