@@ -30,3 +30,9 @@ export function ranked(ids,pins){
   const valid=new Set(ids);
   return [...new Set([...pins,...featured,...originals,...valid])].filter(id=>valid.has(id));
 }
+
+// Count local calendar days, unaffected by daylight-saving changes.
+export function dailyScene(pool,date=new Date()){
+  const day=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;
+  return pool.length?pool[day%pool.length]:null;
+}

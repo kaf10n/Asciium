@@ -22,7 +22,7 @@
 
 ## Install
 
-**1.0.0-rc.1** (package version 0.9.10) runs locally on desktop. No account or build step required.
+**1.0.0-rc.4** (package version 0.9.13) runs locally on desktop. No account or build step required.
 
 1. [Download the ZIP](https://github.com/kaf10n/Asciium/archive/refs/heads/main.zip) and extract it somewhere you’ll keep it.
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
@@ -33,17 +33,22 @@ To update, replace the files in that same folder and click **Reload** on Asciium
 
 ## New tab
 
-Open the grid and choose **Settings**. New installs pair the Vesper clock with the Studio search bar. Try Thorn for Gothic lettering or Relic for pixel numerals. Matrix, Swiss, Dial and LED remain available, along with the Glass, Terminal and Compact search bars. Press **S** and choose **Top**, **Middle** or **Bottom** in Studio. The bar stays horizontally centred. The preview shows the new layout immediately. **Show shortcuts** lets you add up to six named web links under the bar. You can hide search and shortcuts independently. Hiding shortcuts keeps them saved. Exported settings include shortcut URLs. Compact expands when focused. Changes save locally, including your choices in a settings export.
+Open the grid and choose **Settings**. New installs pair Matrix with the Studio search bar. Preview Matrix, LED and Swiss in Settings. Retired clocks fall back to Matrix on upgrade. Press **S** and choose **Top**, **Middle** or **Bottom** in Studio. The bar stays horizontally centred. The preview shows the new layout immediately. **Show shortcuts** lets you add up to six named web links under the bar. You can hide search and shortcuts independently. Hiding shortcuts keeps them saved. Exported settings include shortcut URLs. Compact expands when focused. Changes save locally, including your choices in a settings export.
 
-![Vesper, Thorn and Relic paired with the Studio search bar](docs/preview/clocks.png)
+![Matrix, LED and Swiss clock previews](docs/preview/clocks.png)
 
-![Four examples of clock and search bar combinations](docs/preview/styles.png)
 
 Press **/** to search or open a web address. The orange magnifier switches between web search and local themes. Web searches use your browser’s default provider. Older provider choices are ignored when you upgrade.
 
 Type **:moon** to find a wallpaper locally. Use **↑** and **↓** to move through up to four matches and **Enter** to apply one. This adds it to your Library if needed. For the full list, open Discover.
 
 Click the scene title to open Library. Hover over the scene title or focus it with Tab to reveal the playback controls. Use these controls to change scenes, pause or resume animation, and toggle fullscreen. Settings can hide the clock or search bar, switch to 12-hour time or show seconds.
+
+Double-click empty wallpaper to hide the interface for this tab. Double-click again or press **Esc** to return. The clock and search automatically gain shading over bright artwork.
+
+Choose **Library → On new tab → Daily favourite** to cycle through starred scenes once per local calendar day. With no stars the last scene stays in place. Manual changes apply to the current tab.
+
+Enable **Settings → Quick rendering (A)** to switch between original artwork and Dense ASCII. This is off by default. Text-only catalogue entries, Signal Tide and personal media are excluded.
 
 ## Discover
 
@@ -80,6 +85,7 @@ Click the page first if your browser’s address bar has focus.
 | <kbd>Esc</kbd> | Clear the search field. Press again to leave it. |
 | <kbd>←</kbd> <kbd>→</kbd> | Move through your Library |
 | <kbd>Space</kbd> | Pause or resume animation |
+| <kbd>A</kbd> | Switch rendering if enabled in Settings |
 | <kbd>S</kbd> | Open Studio |
 | <kbd>F</kbd> | Toggle fullscreen |
 
@@ -110,7 +116,8 @@ node tests/discover.mjs
 node tests/search.mjs
 node tests/home.mjs
 node tests/styles.mjs
-node tests/inscription.mjs
+node tests/clock.mjs
+node tests/daily.mjs
 node tests/layout.mjs
 node tests/security.mjs
 node tests/media.mjs

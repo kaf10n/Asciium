@@ -1,7 +1,7 @@
 import {layoutControls} from './layout-controls.js';
-import {clock,connectSearch} from './home.js';
+import {clock,clockSamples,connectSearch} from './home.js';
 import {validateSettings,readBackup,limits} from './settings.js';
-import {originals,starter,categories,recommended,styleFor,styleName,ranked} from './selection.js';
+import {dailyScene,originals,starter,categories,recommended,styleFor,styleName,ranked} from './selection.js';
 import {cover,clearCovers} from './covers.js';
 import {groups,catalogue,records} from './catalog.js';
 import {nocturnes} from './nocturnes.js';
@@ -12,8 +12,8 @@ const $=q=>document.querySelector(q);
 const studio=$('#studio'), key='asciium.v1',system=matchMedia('(prefers-color-scheme: light)');
 const defaults={scene:starter,pins:[],added:[],framing:'auto',look:'auto',styles:{},speed:100,brightness:100,contrast:100,density:100,
   appearance:'dark',palette:'native',ink:'#ffa06b',showClock:true,showSearch:true,
-  clockStyle:'vesper',searchStyle:'studio',placement:'lower',showShortcuts:false,shortcuts:[],
-  seconds:false,twelve:false,greeting:'',rotation:'off',favs:[],
+  clockStyle:'matrix',searchStyle:'studio',placement:'lower',showShortcuts:false,shortcuts:[],
+  quickRender:false,seconds:false,twelve:false,greeting:'',rotation:'off',favs:[],
   paused:matchMedia('(prefers-reduced-motion: reduce)').matches};
 for(const [id,[min,max]] of Object.entries(limits)){
   const label=document.createElement('label'),out=document.createElement('output');
@@ -89,14 +89,18 @@ function list(){
     if(focus===star.dataset.item)star.focus({preventScroll:true});
   }
   $('#tip').textContent=!$('#list').childElementCount?'No matches. Try All or turn off Favourites.':
-    s.rotation==='fav'&&!s.favs.length?'Star a scene to start rotation.':'Select a scene to keep it. Stars save favourites.';
+    ['fav','daily'].includes(s.rotation)&&!s.favs.length?'Star a scene to start rotation.':'Select a scene to keep it. Stars save favourites.';
 }
 function apply(){
   for(const [id,v] of Object.entries(s)){
     const el=$('#'+id);
     if(!el||!['INPUT','SELECT'].includes(el.tagName))continue;
     if(el.type==='checkbox')el.checked=v;else if(el.value!==String(v))el.value=v;
-    if(limits[id])$('#'+id+'Val').textContent=id==='speed'?(v/100).toFixed(2)+'×':v+'%';
+    if(limits[id]){
+      const [min,max]=limits[id];
+      el.style.setProperty('--fill',100*(v-min)/(max-min)+'%');
+      $('#'+id+'Val').textContent=id==='speed'?(v/100).toFixed(2)+'×':v+'%';
+    }
   }
   for(const input of document.querySelectorAll('#homeOptions input')){
     input.checked=s[input.name]===input.value;
@@ -116,7 +120,7 @@ function apply(){
   select.querySelector('[value=original]').textContent=s.scene>=11&&s.scene<18?'Pixel art':'Original';
   select.querySelector('[value=classic]').hidden=s.scene<11||s.scene>=18;
   select.value=s.styles[s.scene]||(s.look==='classic'?'auto':s.look);
-  $('#recommendation').textContent='Recommended · '+recommended(s.scene)+'  /  Saved per scene';
+  $('#recommendation').textContent='Recommended for this scene · '+recommended(s.scene);
   const look=display().look;
   const adjustable=s.scene>=18?(look==='dots'||records.get(s.scene).square&&['original','ascii','dense','binary'].includes(look)):s.scene<8&&(['ascii','binary','dense'].includes(look)||[0,1,3,5,6].includes(s.scene))||(s.scene>=8&&(s.scene<10||look!=="original"))||look==='dots'||(look==='original'&&[2,4,7].includes(s.scene));
   $('#density').hidden=$('label[for=density]').hidden=!adjustable;
@@ -172,7 +176,7 @@ function discover(reset=false){
   const result=ranked(hits.map(e=>e.id),s.pins).map(id=>byId.get(id));
   const pages=Math.max(1,Math.ceil(result.length/pageSize));
   page=Math.max(0,Math.min(page,pages-1));
-  $('#count').textContent=result.length+' '+(result.length===1?'piece':'pieces');
+  $('#count').textContent=result.length+' '+(result.length===1?'scene':'scenes');
   $('#pageNo').textContent=(page+1)+' / '+pages;
   $('#prevArt').disabled=page===0;$('#nextArt').disabled=page===pages-1;
   $('#nothing').hidden=!!result.length;
@@ -274,9 +278,30 @@ $('#full').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
   catch{tab('prefs');notice('Fullscreen is unavailable in this browser.')}
 };
+const home=$('#home');
+function zen(enabled){
+  home.classList.toggle('zen',enabled);
+  for(const el of home.querySelectorAll('header,#dock,footer'))el.inert=enabled;
+}
+home.addEventListener('dblclick',e=>{
+  if(studio.open||e.button!==0||!(e.target===home||e.target.matches('canvas')))return;
+  search.close();
+  zen(!home.classList.contains('zen'));
+});
 document.onkeydown=e=>{
   if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||studio.open||e.target.matches('input,select,textarea'))return;
   if(!$('#sources').hidden||!$('#results').hidden)return;
+  const key=e.key.toLowerCase();
+  if(home.classList.contains('zen')){
+    if(['escape','s','/',':','tab'].includes(key))zen(false);
+    if(key==='escape'){e.preventDefault();return}
+  }
+  if(key==='a'&&s.quickRender&&!e.repeat&&!e.shiftKey&&!e.target.isContentEditable){
+    if([8,9].includes(s.scene)||s.scene>=18&&!records.get(s.scene)?.square)return;
+    e.preventDefault();
+    s.styles[s.scene]=display().look==='dense'?'original':'dense';
+    save();return;
+  }
   const hot={s:()=>tab('edit'),f:()=>$('#full').click(),'/':()=>s.showSearch&&$('#query').focus(),':':()=>s.showSearch&&search.begin(),
     arrowleft:()=>step(-1),arrowright:()=>step(1),' ':()=>$('#pause').click()};
   if(e.key===' '&&e.target.matches('button'))return;
@@ -319,10 +344,14 @@ addEventListener('resize',()=>{
 document.onvisibilitychange=()=>{clock(s);render()};
 resize();
 async function start(){
-  if(s.scene!==9)apply();
+  clockSamples();
+  if(s.scene!==9&&s.rotation!=='daily')apply();
   try{const file=await store('get');if(file)await personal.load(file)}catch{}
   if(s.scene===9&&!personal.ready)s.scene=starter;
-  if(s.rotation==='all'||s.rotation==='fav'&&s.favs.some(i=>available().includes(i)))step(1,s.rotation==='fav');
+  if(s.rotation==='daily'){
+    s.scene=dailyScene(available().filter(i=>s.favs.includes(i)))??s.scene;
+    apply();
+  }else if(s.rotation==='all'||s.rotation==='fav'&&s.favs.some(i=>available().includes(i)))step(1,s.rotation==='fav');
   else if(personal.ready||document.body.dataset.scene===undefined)apply();
 }
 start();

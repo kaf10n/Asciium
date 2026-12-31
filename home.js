@@ -1,5 +1,4 @@
 import {searchDefault} from './search.js';
-import {drawInscription} from './inscription.js';
 // Matrix digits use five-bit scanlines. All clock faces are local.
 const digits=[
   [14,17,17,17,17,17,14], [4,12,4,4,4,4,14],
@@ -28,11 +27,7 @@ export function clock(s){
   const face=readout(now,s.twelve,s.seconds),key=s.clockStyle+JSON.stringify(face);
   if(key===last)return;
   last=key;
-  if(s.clockStyle==='led')led(face.digits);
-  else if(s.clockStyle==='matrix')matrix(face.digits);
-  else if(s.clockStyle==='dial')dial(now,s.seconds);
-  else if(s.clockStyle!=='swiss')drawInscription($('inscription'),s.clockStyle,face.digits);
-  $('numerals').textContent=face.digits;
+  paintFace($('face'),s.clockStyle,face.digits);
   $('period').textContent=face.period;
   $('day').textContent=face.weekday;
   $('date').textContent=face.date;
@@ -53,9 +48,7 @@ function matrix(value){
     });
     x+=30;
   }
-  $('face').setAttribute('viewBox','0 0 '+(x-6)+' 34');
-  $('pixels').setAttribute('d',dots);
-  $('separators').setAttribute('d',separators);
+  return {box:'0 0 '+(x-6)+' 34',paths:[{d:dots},{d:separators,colon:true}]};
 }
 
 // Segment order runs clockwise from the top, with the centre bar last.
@@ -75,26 +68,58 @@ function led(value){
     });
     x+=25;
   }
-  $('face').setAttribute('viewBox','0 0 '+(x-5)+' 35');
-  $('pixels').setAttribute('d',path);
-  $('separators').setAttribute('d',colon);
+  return {box:'0 0 '+(x-5)+' 35',paths:[{d:path},{d:colon,colon:true}]};
 }
-export function angles(now,seconds){
-  const sec=seconds?now.getSeconds():0,min=now.getMinutes()+sec/60;
-  return {hours:(now.getHours()%12)*30+min/2,minutes:min*6,sweep:sec*6};
+
+// Fixed advances keep the date and AM/PM still when the digits change.
+// Each digit occupies its own 28 by 42 unit design grid.
+const swissDigits=[
+ 'M14 3c-7.4 0-11 6.7-11 18s3.6 18 11 18 11-6.7 11-18S21.4 3 14 3Z',
+ 'M6 11l10-8v35.6',
+ 'M4 12c.7-5.7 4.7-9 10.4-9 6.1 0 10.1 3.8 10.1 9.5 0 4.3-2.5 7.6-7 12L3.5 38.5H25',
+ 'M4 10c1.4-4.5 5.1-7 10.3-7 6 0 9.7 3.5 9.7 8.8 0 5.1-4 8.4-10 8.4h-2m2 0c7 0 11.1 3.3 11.1 9.2 0 5.6-4.4 9.6-11.2 9.6-5.8 0-9.8-3-11-8.1',
+ 'M20 38.6V3.4H18L2 28h24',
+ 'M24 3.5H6.7L4.6 20c2.1-2.5 5.4-4 9.4-4 6.4 0 11 4.6 11 11.3C25 34.2 20.5 39 13.8 39 8 39 4.2 36 3 31',
+ 'M23.7 9.3C22.2 5 19 3 14.8 3 6.4 3 3 11 3 22.8 3 33 7 39 14.4 39 20.6 39 25 34.1 25 27.5 25 21 20.5 16 14.4 16 8 16 3.6 20.7 3.6 27',
+ 'M3 3.5H25C17.2 14 11.3 25.6 9.3 38.6',
+ 'M14 20c-5.8 0-9.5-3.4-9.5-8.4S8.2 3 14 3s9.5 3.6 9.5 8.6S19.8 20 14 20Zm0 0c-6.8 0-11 3.7-11 9.4S7.2 39 14 39s11-3.8 11-9.6S20.8 20 14 20Z',
+ 'M4.3 32.7C5.8 37 9 39 13.2 39 21.6 39 25 31 25 19.2 25 9 21 3 13.6 3 7.4 3 3 7.9 3 14.5 3 21 7.5 26 13.6 26 20 26 24.4 21.3 24.4 15'
+];
+
+function swiss(value){
+  let width=0;
+  const paths=Array.from(value,ch=>{
+    const x=width;
+    width+=ch===':'?11:29;
+    const d=ch===':'?'M5 12a2.1 2.1 0 1 0 .01 0M5 30a2.1 2.1 0 1 0 .01 0':swissDigits[+ch];
+    return {x,d,colon:ch===':'};
+  });
+  return {box:'0 0 '+(width-1)+' 42',paths};
 }
-function dial(now,seconds){
-  if(!$('ticks').hasAttribute('d')){
-    let ticks='';
-    for(let i=0;i<60;i++){
-      const t=i*Math.PI/30,point=r=>[r*Math.sin(t),-r*Math.cos(t)].map(x=>x.toFixed(2)).join(' ');
-      ticks+='M'+point(28)+'L'+point(i%5?27:23);
-    }
-    $('ticks').setAttribute('d',ticks);
-  }
-  $('sweep').style.display=seconds?'':'none';
-  for(const [id,angle] of Object.entries(angles(now,seconds))){
-    $(id).setAttribute('transform','rotate('+angle+')');
+
+export function faceData(style,value){
+  return {matrix,led,swiss}[style](value);
+}
+
+function paintFace(svg,style,value){
+  const {box,paths}=faceData(style,value);
+  svg.setAttribute('viewBox',box);
+  svg.setAttribute('data-face',style);
+  svg.replaceChildren(...paths.map(({x,d,colon})=>{
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',d);
+    if(x)path.setAttribute('transform','translate('+x+' 0)');
+    if(colon)path.classList.add('separator');
+    return path;
+  }));
+}
+
+export function clockSamples(){
+  for(const input of document.querySelectorAll('input[name=clockStyle]')){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('aria-hidden','true');
+    paintFace(svg,input.value,'10:28');
+    input.nextElementSibling.prepend(svg);
   }
 }
 

@@ -72,8 +72,41 @@ export function resize(s=previous){
   canvas.style.setProperty('--ratio',String(width/height));
   document.body.classList.toggle('framed',fit);
 }
+// Downsample just the two UI regions together. No continuous readback loop.
+let probe,nextSample=0;
+function adaptContrast(s){
+  const now=performance.now();
+  if(now<nextSample||(!s.showClock&&!s.showSearch))return;
+  nextSample=now+2000;
+  if(!probe){
+    const surface=document.createElement('canvas');
+    surface.width=24;surface.height=4;
+    probe=surface.getContext('2d',{willReadFrequently:true});
+  }
+  const base=canvas.getBoundingClientRect();
+  if(!base.width||!base.height)return;
+  const x=canvas.width/base.width,y=canvas.height/base.height;
+  const regions=[document.querySelector('#clock'),document.querySelector('#search')];
+  probe.clearRect(0,0,24,4);
+  regions.forEach((el,i)=>{
+    const r=el.getBoundingClientRect();
+    if(r.width&&r.height)probe.drawImage(canvas,(r.left-base.left)*x,(r.top-base.top)*y,r.width*x,r.height*y,12*i,0,12,4);
+  });
+  const data=probe.getImageData(0,0,24,4).data;
+  regions.forEach((el,i)=>{
+    let count=0;
+    for(let row=0;row<4;row++)for(let col=0;col<12;col++){
+      const k=4*(24*row+12*i+col);
+      const luma=.213*data[k]+.715*data[k+1]+.072*data[k+2];
+      if((luma*s.brightness/100-128)*s.contrast/100+128>118)count++;
+    }
+    if(i===0)el.style.setProperty('--shade',String(Math.min(1,count/10)));
+    else el.classList.toggle('bright',count>=(el.classList.contains('bright')?4:7));
+  });
+}
 function draw(s){
   paintScene(ctx,s,time,live,extra,atlas);
+  adaptContrast(s);
   if(!ambient.hidden)glow.drawImage(canvas,0,0,48,27);
 }
 export function paintScene(ctx,s,time,state,extra,atlas){
@@ -123,6 +156,7 @@ export function run(s,meter){
     return;
   }
   if(s.scene<18)extra=null;
+  nextSample=0;
   resize(s);
   if(active!==s.scene){
     if(active>=0 && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches){
